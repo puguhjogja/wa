@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ritme — Kirim pesan WhatsApp massal</title>
+<title>Ritme — Kirim pesan WhatsApp satu per satu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -60,6 +60,11 @@ tr:hover td{background:#f9fbf8}
 .log .e{color:#ff9f90}
 .qr{width:240px;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.bub{background:#dcf8c6;border-radius:14px 14px 14px 4px;padding:.8rem 1rem;white-space:pre-wrap;min-height:90px;border:1px solid #c5e8ae}
+.ql{display:grid;gap:.3rem;max-height:240px;overflow:auto}
+.qi{display:flex;gap:.6rem;align-items:baseline;border:1px solid var(--line);background:#fff;border-radius:10px;padding:.45em .7em;cursor:pointer;text-align:left}
+.qi:hover{background:#f4f8f2}.qi.on{border-color:var(--moss);box-shadow:inset 3px 0 0 var(--moss)}
+.qi small{color:var(--mut);flex:1}.qi em{font-style:normal;font-size:.78rem;font-weight:600}.qi em.ok{color:var(--moss)}.qi em.fail{color:var(--red)}.qi em.skip{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:.7em 1.1em;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--red)}
 @media(max-width:860px){
@@ -79,8 +84,8 @@ tr:hover td{background:#f9fbf8}
   <div class="hero">
     <div class="brand"><b></b>Ritme</div>
     <div>
-      <h1>Kirim pesan satu per satu, dengan jeda yang terasa manusiawi.</h1>
-      <p style="margin-top:1rem">Ambil kontak dari spreadsheet, sapa mereka dengan nama, lalu kirim lewat WhatsApp Anda sendiri dengan interval acak yang bisa diatur.</p>
+      <h1>Kirim pesan satu per satu, seperti Anda mengetiknya sendiri.</h1>
+      <p style="margin-top:1rem">Ambil kontak dari spreadsheet, sapa mereka dengan nama, lalu kirim satu per satu lewat WhatsApp Anda sendiri, dengan pratinjau sebelum setiap pesan.</p>
     </div>
     <div class="beat" aria-hidden="true"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.9s"></i></div>
   </div>
@@ -123,27 +128,23 @@ tr:hover td{background:#f9fbf8}
     </section>
 
     <section id="vsend" hidden>
-      <h2>Kirim pesan massal</h2>
+      <h2>Kirim pesan satu per satu</h2>
       <div class="split">
-        <div class="card" style="display:grid;gap:.9rem">
+        <div class="card" style="display:grid;gap:.9rem;align-content:start">
           <div><label for="msg">Isi pesan</label>
-            <textarea id="msg" rows="7">Halo {nama}, </textarea>
+            <textarea id="msg" rows="8">Halo {nama}, </textarea>
             <p class="mut" style="margin-top:.3rem">{nama} diganti dengan isi kolom Name. Kosong → “Kak”.</p></div>
-          <div class="row">
-            <div><label for="dmin">Jeda minimum (detik)</label><input id="dmin" type="number" min="1" value="15"></div>
-            <div><label for="dmax">Jeda maksimum (detik)</label><input id="dmax" type="number" min="1" value="45"></div>
-          </div>
-          <p class="mut">Setiap pesan menunggu waktu acak di antara dua nilai ini. Jeda yang lebih panjang mengurangi risiko nomor dibatasi WhatsApp.</p>
-          <div class="row"><button class="btn" id="go">Mulai kirim</button><button class="btn alt" id="pause" disabled>Jeda</button><button class="btn bad" id="stop" disabled>Stop</button></div>
-        </div>
-        <div class="card" style="display:grid;gap:.8rem;align-content:start">
           <div class="tools"><span class="pill" id="sendTo">0 tujuan</span><span class="pill" id="waPill2">WA: —</span></div>
-          <div class="bar"><i id="bar"></i></div>
-          <p id="prog" class="mut">Belum berjalan. Tujuan mengikuti data yang tampil di tab Data.</p>
-          <div class="log" id="log" role="log"></div>
+          <p class="mut">Tujuan mengikuti data yang tampil di tab Data. Setiap pesan dikirim hanya saat Anda menekan tombol kirim.</p>
+        </div>
+        <div class="card" style="display:grid;gap:.9rem;align-content:start">
+          <div class="tools"><div style="flex:1"><h3 id="who">—</h3><span class="mut" id="ph"></span></div><span class="pill" id="pos"></span></div>
+          <div class="bub" id="pv" aria-label="Pratinjau pesan"></div>
+          <div class="row"><button class="btn alt" id="prev">Kembali</button><button class="btn alt" id="skip">Lewati</button><button class="btn" id="send" style="flex:2 1 180px">Kirim ke penerima ini</button></div>
+          <div class="ql" id="ql"></div>
+          <button class="btn alt sm" id="rst" style="justify-self:start">Reset status</button>
         </div>
       </div>
-      <p class="mut">Biarkan tab ini terbuka selama pengiriman berjalan.</p>
     </section>
 
     <section id="vwa" hidden>
@@ -187,7 +188,7 @@ tr:hover td{background:#f9fbf8}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbz1Vr8QRMZN9rY5RBF2dvtxA8taLyJiDtjsN35WJBzNUKRqiU9vomw-rWaFKnAv7Xajkg/exec'; // URL Web App Apps Script
+const API = 'https://script.google.com/macros/s/AKfycbzoihXQM-I6eYFfAUEQwLZaAobUj5KPiXDwc3sIJ1BAk4Vj68m0Ot4wxherYzB-SiZ2ug/exec'; // URL Web App Apps Script
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -231,7 +232,7 @@ function tab(id) {
   clearInterval(poll);
   if (id === 'vwa') { waRefresh(); poll = setInterval(waRefresh, 4000); }
   if (id === 'vadmin') { loadUsers(); loadCfg(); }
-  if (id === 'vsend') { $('#sendTo').textContent = view.length + ' tujuan'; waBadge(); }
+  if (id === 'vsend') { buildQueue(); waRefresh(); }
 }
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.dataset.v); };
 
@@ -246,7 +247,6 @@ function applyFilter() {
   $('#th').innerHTML = '<tr>' + DATA.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
   $('#tb').innerHTML = view.slice(0, 500).map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') || `<tr><td colspan="${DATA.head.length || 1}">Belum ada kontak dengan nomor HP.</td></tr>`;
   $('#cnt').textContent = view.length + ' kontak';
-  $('#sendTo').textContent = view.length + ' tujuan';
   $('#note').textContent = view.length > 500 ? 'Tabel menampilkan 500 baris pertama; unduhan dan pengiriman memakai semua data.' : 'Baris tanpa nomor HP disembunyikan.';
   ['#dx', '#dc', '#dp'].forEach(i => $(i).disabled = !view.length);
 }
@@ -275,35 +275,42 @@ async function waRefresh() {
 $('#waGo').onclick = e => busy(e.currentTarget, async () => { await api('wa_start'); await sleep(1500); await waRefresh(); });
 $('#waOut').onclick = e => busy(e.currentTarget, async () => { if (confirm('Putuskan WhatsApp pengirim?')) { await api('wa_logout'); await waRefresh(); } });
 
-/* ---- kirim massal ---- */
-const run = { on: false, stop: false, paused: false };
-const log = (t, bad) => { const l = $('#log'); l.insertAdjacentHTML('beforeend', `<div${bad ? ' class="e"' : ''}>${esc(t)}</div>`); l.scrollTop = l.scrollHeight; };
-async function wait(sec, i, n) {
-  for (let s = sec; s > 0 && !run.stop; s--) { $('#prog').textContent = `${i}/${n} terkirim — pesan berikutnya ${s} dtk lagi`; await sleep(1000); while (run.paused && !run.stop) await sleep(300); }
+/* ---- kirim satu per satu ---- */
+let queue = [], idx = 0, st = {};
+const pkey = r => String(r[DATA.pi]).replace(/\D/g, '').replace(/^0/, '62');
+const nm = r => (DATA.ni >= 0 ? String(r[DATA.ni]).trim() : '') || 'Kak';
+const body = r => $('#msg').value.replace(/\{nama\}/gi, nm(r));
+const LBL = { ok: 'Terkirim', fail: 'Gagal', skip: 'Dilewati' };
+function buildQueue() {
+  const seen = new Set();
+  queue = view.filter(r => { const k = pkey(r); if (seen.has(k)) return false; seen.add(k); return true; });
+  idx = Math.min(idx, Math.max(queue.length - 1, 0)); renderSend();
 }
-$('#pause').onclick = () => { run.paused = !run.paused; $('#pause').textContent = run.paused ? 'Lanjut' : 'Jeda'; };
-$('#stop').onclick = () => { run.stop = true; };
-$('#go').onclick = async () => {
-  const text = $('#msg').value.trim(), mn = +$('#dmin').value, mx = +$('#dmax').value;
-  if (!text) return toast('Tulis isi pesan dulu', 1);
-  if (!(mn >= 1 && mx >= mn)) return toast('Jeda minimum harus ≥ 1 dan tidak lebih besar dari maksimum', 1);
-  const seen = new Set(), list = view.filter(r => { const k = String(r[DATA.pi]).replace(/\D/g, '').replace(/^0/, '62'); if (seen.has(k)) return false; seen.add(k); return true; });
-  if (!list.length) return toast('Tidak ada tujuan', 1);
-  $('#go').disabled = true;
-  try { await waRefresh(); if (waState !== 'WORKING') throw new Error('WhatsApp pengirim belum terhubung. Buka tab WhatsApp.'); } catch (e) { $('#go').disabled = false; return toast(e.message, 1); }
-  if (!confirm(`Kirim pesan ke ${list.length} nomor unik dengan jeda ${mn}–${mx} detik?`)) { $('#go').disabled = false; return; }
-  Object.assign(run, { on: true, stop: false, paused: false }); $('#pause').disabled = $('#stop').disabled = false; $('#log').innerHTML = '';
-  let ok = 0, fail = 0;
-  for (let i = 0; i < list.length && !run.stop; i++) {
-    const r = list[i], nama = (DATA.ni >= 0 ? String(r[DATA.ni]).trim() : '') || 'Kak', ph = r[DATA.pi];
-    try { await api('wa_send', { phone: ph, text: text.replace(/\{nama\}/gi, nama) }); ok++; log(`✓ ${nama} (${ph})`); }
-    catch (e) { fail++; log(`✗ ${nama} (${ph}): ${e.message}`, 1); if (!tok) break; }
-    $('#bar').style.width = ((i + 1) / list.length * 100) + '%';
-    if (i < list.length - 1) await wait(Math.round(mn + Math.random() * (mx - mn)), i + 1, list.length);
-  }
-  $('#prog').textContent = `${run.stop ? 'Dihentikan' : 'Selesai'}: ${ok} berhasil, ${fail} gagal.`;
-  run.on = false; $('#go').disabled = false; $('#pause').disabled = $('#stop').disabled = true; $('#pause').textContent = 'Jeda';
-};
+function renderSend() {
+  const r = queue[idx], n = queue.length;
+  $('#sendTo').textContent = n + ' tujuan';
+  ['#send', '#skip', '#prev'].forEach(i => $(i).disabled = !r);
+  if (!r) { $('#who').textContent = 'Tidak ada tujuan'; $('#ph').textContent = ''; $('#pos').textContent = ''; $('#pv').textContent = ''; $('#ql').innerHTML = ''; return; }
+  $('#who').textContent = nm(r); $('#ph').textContent = r[DATA.pi]; $('#pos').textContent = `${idx + 1} dari ${n}`; $('#pv').textContent = body(r);
+  $('#prev').disabled = idx === 0;
+  const from = Math.max(0, idx - 3);
+  $('#ql').innerHTML = queue.slice(from, from + 300).map((q, j) => { const i = from + j, s = st[pkey(q)]; return `<button class="qi${i === idx ? ' on' : ''}" data-i="${i}"><span>${esc(nm(q))}</span><small>${esc(q[DATA.pi])}</small><em class="${s || ''}">${LBL[s] || ''}</em></button>`; }).join('');
+}
+const go = d => { idx = Math.min(Math.max(idx + d, 0), queue.length - 1); renderSend(); };
+$('#msg').oninput = () => { const r = queue[idx]; if (r) $('#pv').textContent = body(r); };
+$('#ql').onclick = e => { const b = e.target.closest('.qi'); if (b) { idx = +b.dataset.i; renderSend(); } };
+$('#prev').onclick = () => go(-1);
+$('#skip').onclick = () => { const r = queue[idx]; if (r) { st[pkey(r)] = 'skip'; go(1); } };
+$('#rst').onclick = () => { if (confirm('Hapus semua status terkirim/lewati?')) { st = {}; idx = 0; renderSend(); } };
+$('#send').onclick = e => busy(e.currentTarget, async () => {
+  const r = queue[idx]; if (!r) return;
+  if (!$('#msg').value.trim()) throw new Error('Tulis isi pesan dulu');
+  if (st[pkey(r)] === 'ok' && !confirm('Pesan ke penerima ini sudah terkirim. Kirim lagi?')) return;
+  if (waState !== 'WORKING') { await waRefresh(); if (waState !== 'WORKING') throw new Error('WhatsApp pengirim belum terhubung. Buka tab WhatsApp.'); }
+  try { await api('wa_send', { phone: r[DATA.pi], text: body(r) }); }
+  catch (err) { st[pkey(r)] = 'fail'; renderSend(); throw err; }
+  st[pkey(r)] = 'ok'; toast('Terkirim ke ' + nm(r)); go(1); if (idx === queue.indexOf(r)) renderSend();
+});
 
 /* ---- admin ---- */
 async function loadUsers() {
