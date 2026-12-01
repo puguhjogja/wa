@@ -1,334 +1,1226 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ritme — Kirim pesan WhatsApp satu per satu</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#10231C;--ink2:#1B3A2E;--moss:#1E6B4A;--leaf:#2FBF71;--paper:#F2F5EF;--line:#DCE3DA;--mut:#5E7068;--amber:#E7A622;--red:#C8412F;--r:14px}
-*{box-sizing:border-box;margin:0}
-body{font:15px/1.55 'Figtree',system-ui,sans-serif;background:var(--paper);color:var(--ink)}
-h1,h2,h3,.brand{font-family:'Bricolage Grotesque','Figtree',sans-serif;letter-spacing:-.02em}
-[hidden]{display:none!important}
-button,input,textarea,select{font:inherit;color:inherit}
-.btn{border:0;border-radius:10px;padding:.65em 1.1em;font-weight:600;cursor:pointer;background:var(--moss);color:#fff;display:inline-flex;gap:.5em;align-items:center;justify-content:center;transition:background .15s}
-.btn:hover{background:#18583c}.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.alt:hover{background:#eaf0e8}
-.btn.bad{background:var(--red)}.btn.sm{padding:.35em .7em;font-size:.82rem}.btn:disabled{opacity:.45;cursor:not-allowed}
-:is(.btn,input,textarea,select,nav button):focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:.65em .8em;background:#fff}
-label{display:block;font-weight:600;font-size:.85rem;margin-bottom:.3rem}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.25rem}
-.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1 1 140px}.row>.btn{flex:0 0 auto}
-.mut{color:var(--mut);font-size:.88rem}
-/* login */
-.login{min-height:100vh;display:grid;grid-template-columns:1.2fr 1fr}
-.hero{background:var(--ink);color:#e8f2ec;padding:clamp(1.5rem,5vw,4rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem}
-.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;font-weight:800;max-width:14em}
-.hero p{max-width:34em;color:#a9c2b4}
-.beat{display:flex;align-items:center;gap:.5rem;height:46px}
-.beat i{width:9px;border-radius:5px;background:var(--leaf);animation:beat 1.6s ease-in-out infinite}
-@keyframes beat{0%,100%{height:8px;opacity:.4}50%{height:42px;opacity:1}}
-.brand{font-size:1.35rem;font-weight:800;color:#fff}
-.brand b{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--leaf);margin-right:.45em}
-.lbox{display:flex;align-items:center;justify-content:center;padding:2rem}
-.lbox .card{width:min(380px,100%);display:grid;gap:1rem}
-/* app */
-#app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-aside{background:var(--ink);color:#cfe0d6;padding:1.4rem 1rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.3rem}
-aside .brand{padding:.1rem .6rem 1.2rem}
-nav{display:flex;flex-direction:column;gap:.25rem}
-nav button{background:none;border:0;text-align:left;padding:.65em .8em;border-radius:10px;cursor:pointer;color:inherit;font-weight:500}
-nav button:hover{background:var(--ink2)}nav button.on{background:var(--moss);color:#fff}
-.who{margin-top:auto;padding:.8rem;background:var(--ink2);border-radius:12px;font-size:.85rem;display:grid;gap:.5rem}
-.who .btn{background:#0c1b15;color:#cfe0d6}
-main{padding:clamp(1rem,3vw,2.2rem);max-width:1100px;width:100%}
-main section{display:grid;gap:1rem}
-h2{font-size:1.7rem;line-height:1.15}
-.pill{display:inline-flex;align-items:center;gap:.4rem;padding:.25em .75em;border-radius:99px;background:#e3efe7;color:var(--moss);font-weight:600;font-size:.82rem}
-.pill.warn{background:#fbf0d3;color:#8a5f00}.pill.err{background:#f8dfda;color:var(--red)}
-.tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.tools input{flex:1 1 200px;width:auto}
-.tw{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:var(--r);background:#fff}
-table{border-collapse:collapse;width:100%;font-size:.88rem}
-th,td{padding:.6em .85em;text-align:left;border-bottom:1px solid #edf1eb;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
-th{position:sticky;top:0;background:#f7faf5;font-weight:600;border-bottom:1px solid var(--line)}
-tr:hover td{background:#f9fbf8}
-.bar{height:10px;border-radius:6px;background:#e5ece4;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .3s}
-.log{font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#0c1b15;color:#bfe3cd;border-radius:12px;padding:.9rem;height:200px;overflow:auto;white-space:pre-wrap}
-.log .e{color:#ff9f90}
-.qr{width:240px;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.bub{background:#dcf8c6;border-radius:14px 14px 14px 4px;padding:.8rem 1rem;white-space:pre-wrap;min-height:90px;border:1px solid #c5e8ae}
-.ql{display:grid;gap:.3rem;max-height:240px;overflow:auto}
-.qi{display:flex;gap:.6rem;align-items:baseline;border:1px solid var(--line);background:#fff;border-radius:10px;padding:.45em .7em;cursor:pointer;text-align:left}
-.qi:hover{background:#f4f8f2}.qi.on{border-color:var(--moss);box-shadow:inset 3px 0 0 var(--moss)}
-.qi small{color:var(--mut);flex:1}.qi em{font-style:normal;font-size:.78rem;font-weight:600}.qi em.ok{color:var(--moss)}.qi em.fail{color:var(--red)}.qi em.skip{color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:.7em 1.1em;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90vw}
-#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--red)}
-@media(max-width:860px){
- .login{grid-template-columns:1fr}.hero{min-height:44vh}
- #app{grid-template-columns:1fr}
- aside{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:.4rem;z-index:5;border-top:1px solid var(--ink2)}
- aside .brand,.who>div{display:none}.who{margin:0;padding:.2rem;background:none}
- nav{flex-direction:row;flex:1;justify-content:space-around}nav button{padding:.6em .5em;text-align:center;font-size:.8rem}
- main{padding-bottom:5.5rem}.split{grid-template-columns:1fr}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstraBlast Pro — Data Extractor & WhatsApp Broadcast</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- SheetJS (Excel & CSV Export) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <!-- jsPDF & AutoTable (PDF Export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #dce6f9 0%, #c8d7f5 45%, #e2d9f8 100%);
+      min-height: 100vh;
+      color: #1e293b;
+    }
+
+    /* Gaya Glassmorphism terinspirasi Astra SaaS UI */
+    .glass-shell {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 24px 60px -15px rgba(49, 66, 128, 0.18);
+    }
+
+    .glass-sidebar {
+      background: linear-gradient(180deg, rgba(235, 242, 255, 0.72) 0%, rgba(224, 232, 252, 0.55) 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px -6px rgba(59, 77, 145, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      box-shadow: 0 12px 28px -6px rgba(59, 77, 145, 0.13);
+    }
+
+    /* Custom Scrollbar untuk daftar nomor WhatsApp & Tabel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.5);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 70, 229, 0.6);
+    }
+  </style>
 </head>
-<body>
+<body class="p-2 sm:p-4 md:p-6 flex items-center justify-center antialiased">
 
-<div class="login" id="login">
-  <div class="hero">
-    <div class="brand"><b></b>Ritme</div>
-    <div>
-      <h1>Kirim pesan satu per satu, seperti Anda mengetiknya sendiri.</h1>
-      <p style="margin-top:1rem">Ambil kontak dari spreadsheet, sapa mereka dengan nama, lalu kirim satu per satu lewat WhatsApp Anda sendiri, dengan pratinjau sebelum setiap pesan.</p>
+  <!-- KONFIGURASI URL APPS SCRIPT -->
+  <script>
+    // Ganti URL di bawah ini dengan Web App URL dari deployment Google Apps Script Anda
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzfkSgsjrofDJWOBQVj622UptaLTPvhl-pztyh-AUqpfqydlbX728AWfqwSSNSBMWIh/exec";
+  </script>
+
+  <!-- =========================================================
+       1. HALAMAN LOGIN (MANUAL INPUT TANPA AUTOFILL)
+  ========================================================== -->
+  <div id="loginView" class="w-full max-w-md glass-shell rounded-3xl p-7 sm:p-9 relative overflow-hidden">
+    <div class="flex items-center justify-between mb-7">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+          <i data-lucide="send" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-xl tracking-tight text-slate-800">ASTRA<span class="text-indigo-600">BLAST</span></h1>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Enterprise Data & WA</p>
+        </div>
+      </div>
+      <button onclick="toggleApiConfig()" title="Pengaturan URL Server" class="p-2.5 rounded-xl bg-white/70 hover:bg-white text-slate-600 border border-white transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
     </div>
-    <div class="beat" aria-hidden="true"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.9s"></i></div>
+
+    <!-- Pengaturan URL GAS (Opsional jika ingin ubah langsung dari UI) -->
+    <div id="apiConfigBox" class="hidden mb-5 p-3.5 rounded-2xl bg-indigo-50/90 border border-indigo-200/80">
+      <label class="block text-xs font-bold text-indigo-900 mb-1">Google Apps Script Web App URL</label>
+      <input type="text" id="gasUrlInput" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"
+        class="w-full text-xs px-3 py-2 rounded-xl bg-white border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button onclick="saveGasUrl()" class="mt-2 w-full py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+        Simpan Koneksi Server
+      </button>
+    </div>
+
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-slate-800">Selamat Datang</h2>
+      <p class="text-sm text-slate-500 mt-1">Masuk dengan kredensial akun Anda untuk mengakses dashboard.</p>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLoginSubmit(event)" autocomplete="off" class="space-y-4">
+      <!-- Anti browser autofill dummy -->
+      <input type="text" style="display:none" />
+      <input type="password" style="display:none" />
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
+        <div class="relative">
+          <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input type="text" id="loginUser" required autocomplete="new-password" placeholder="Masukkan username..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/80 border border-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-slate-800" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+        <div class="relative">
+          <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input type="password" id="loginPass" required autocomplete="new-password" placeholder="Masukkan password..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/80 border border-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-slate-800" />
+        </div>
+      </div>
+
+      <div id="loginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold"></div>
+
+      <button type="submit" id="loginBtn"
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+        <span>Masuk ke Aplikasi</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </form>
   </div>
-  <div class="lbox"><div class="card">
-    <h2>Masuk</h2>
-    <div><label for="lu">Username</label><input id="lu" autocomplete="username"></div>
-    <div><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password"></div>
-    <button class="btn" id="lgo">Masuk</button>
-    <p class="mut">Akun dibuat admin dan punya masa aktif. Jika habis, hubungi admin.</p>
-  </div></div>
-</div>
 
-<div id="app" hidden>
-  <aside>
-    <div class="brand"><b></b>Ritme</div>
-    <nav>
-      <button data-v="vdata" class="on">Data</button>
-      <button data-v="vsend">Kirim</button>
-      <button data-v="vwa">WhatsApp</button>
-      <button data-v="vadmin" id="navAdmin" hidden>Admin</button>
-    </nav>
-    <div class="who"><div id="chip"></div><button class="btn sm" id="out">Keluar</button></div>
-  </aside>
-  <main>
-    <section id="vdata">
-      <h2>Data kontak</h2>
-      <div class="card">
-        <label for="url">Sumber data (sel importURL!A2)</label>
-        <div class="row"><input id="url" placeholder="Tempel URL spreadsheet / sumber impor"><button class="btn" id="saveUrl">Simpan</button></div>
-        <p class="mut" style="margin-top:.5rem">Hanya sel ini yang bisa diubah dari aplikasi. Setelah disimpan, muat ulang data.</p>
-      </div>
-      <div class="tools">
-        <input id="q" type="search" placeholder="Cari nama atau nomor…" aria-label="Cari">
-        <span class="pill" id="cnt">0 kontak</span>
-        <button class="btn alt sm" id="reload">Muat ulang</button>
-        <button class="btn sm" id="dx">Excel</button><button class="btn sm" id="dc">CSV</button><button class="btn sm" id="dp">PDF</button>
-      </div>
-      <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
-      <p class="mut" id="note"></p>
-    </section>
-
-    <section id="vsend" hidden>
-      <h2>Kirim pesan satu per satu</h2>
-      <div class="split">
-        <div class="card" style="display:grid;gap:.9rem;align-content:start">
-          <div><label for="msg">Isi pesan</label>
-            <textarea id="msg" rows="8">Halo {nama}, </textarea>
-            <p class="mut" style="margin-top:.3rem">{nama} diganti dengan isi kolom Name. Kosong → “Kak”.</p></div>
-          <div class="tools"><span class="pill" id="sendTo">0 tujuan</span><span class="pill" id="waPill2">WA: —</span></div>
-          <p class="mut">Tujuan mengikuti data yang tampil di tab Data. Setiap pesan dikirim hanya saat Anda menekan tombol kirim.</p>
+  <!-- =========================================================
+       2. APLIKASI UTAMA (ASTRA MODERN SAAS LAYOUT)
+  ========================================================== -->
+  <div id="appView" class="hidden w-full max-w-[1440px] glass-shell rounded-[28px] overflow-hidden flex flex-col lg:flex-row min-h-[88vh]">
+    
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="w-full lg:w-64 glass-sidebar p-5 flex flex-col justify-between shrink-0">
+      <div>
+        <!-- Brand -->
+        <div class="flex items-center justify-between lg:justify-start gap-3 mb-7 px-1">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-extrabold text-base tracking-tight text-slate-800 leading-none">ASTRA</div>
+              <div class="text-[10px] font-bold tracking-widest text-indigo-600 uppercase mt-0.5">Enterprise WA</div>
+            </div>
+          </div>
+          <button onclick="logout()" class="lg:hidden p-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">
+            Keluar
+          </button>
         </div>
-        <div class="card" style="display:grid;gap:.9rem;align-content:start">
-          <div class="tools"><div style="flex:1"><h3 id="who">—</h3><span class="mut" id="ph"></span></div><span class="pill" id="pos"></span></div>
-          <div class="bub" id="pv" aria-label="Pratinjau pesan"></div>
-          <div class="row"><button class="btn alt" id="prev">Kembali</button><button class="btn alt" id="skip">Lewati</button><button class="btn" id="send" style="flex:2 1 180px">Kirim ke penerima ini</button></div>
-          <div class="ql" id="ql"></div>
-          <button class="btn alt sm" id="rst" style="justify-self:start">Reset status</button>
+
+        <!-- Menu Navigasi -->
+        <nav class="flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard"
+            class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-500/25 transition whitespace-nowrap">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard & Data</span>
+          </button>
+
+          <button onclick="switchTab('whatsapp')" id="nav-whatsapp"
+            class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition whitespace-nowrap">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Kirim WhatsApp</span>
+          </button>
+
+          <button onclick="switchTab('users')" id="nav-users"
+            class="hidden nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-white/70 transition whitespace-nowrap">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Akses User (Admin)</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Status Akun & Masa Aktif -->
+      <div class="hidden lg:block mt-8 space-y-3">
+        <div class="p-4 rounded-2xl bg-white/70 border border-white">
+          <div class="flex items-center gap-2.5 mb-2">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs uppercase" id="sidebarAvatar">U</div>
+            <div class="overflow-hidden">
+              <div class="text-xs font-bold text-slate-800 truncate" id="sidebarUsername">User</div>
+              <div class="text-[10px] font-semibold text-indigo-600 uppercase" id="sidebarRole">Role</div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-500 border-t border-slate-200/70 pt-2 mt-2">
+            <span class="block text-[10px] uppercase font-bold text-slate-400">Masa Berlaku Akses:</span>
+            <span class="font-semibold text-slate-700" id="sidebarExpire">-</span>
+          </div>
+        </div>
+
+        <button onclick="logout()"
+          class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/80 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-white text-xs font-bold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Keluar Sesi</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 p-5 sm:p-7 overflow-y-auto">
+      
+      <!-- TOP HEADER BAR -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-semibold text-slate-500">Selamat datang kembali,</p>
+          <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight" id="headerGreeting">User</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Status Login Nomor WA Pengirim -->
+          <div class="flex items-center gap-2 bg-white/80 border border-white px-3.5 py-2 rounded-2xl shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" id="waStatusDot"></span>
+            <span class="text-xs font-bold text-slate-700" id="waSenderLabel">WA Pengirim: Belum Set</span>
+            <button onclick="openWaSenderModal()" class="ml-1 text-xs font-bold text-indigo-600 hover:underline">
+              Atur WA
+            </button>
+          </div>
+
+          <button onclick="refreshAllData()" id="btnRefresh"
+            class="p-2.5 rounded-2xl bg-white/80 hover:bg-white text-slate-700 border border-white shadow-sm transition" title="Muat Ulang Data">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- =====================================================
+           TAB 1: DASHBOARD & HASIL PENCARIAN
+      ====================================================== -->
+      <section id="tab-dashboard" class="space-y-6">
+        
+        <!-- KARTU STATISTIK & EDITOR KHUSUS importURL!A2 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          
+          <!-- Editor Eksklusif importURL!A2 (8 Kolom) -->
+          <div class="lg:col-span-8 glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="p-2 rounded-xl bg-indigo-100 text-indigo-600">
+                  <i data-lucide="link" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm font-extrabold text-slate-800">Editor Sel <code class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">importURL!A2</code></h2>
+                  <p class="text-xs text-slate-500">Hanya sel A2 pada sheet <b>importURL</b> yang dapat diubah dari aplikasi ini.</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Terkunci ke A2</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 mt-4">
+              <input type="text" id="importUrlA2Input" placeholder="Masukkan URL atau parameter sumber data untuk sel importURL!A2..."
+                class="flex-1 px-4 py-2.5 rounded-xl bg-white/90 border border-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-slate-800" />
+              <button onclick="saveImportUrlA2()" id="btnSaveA2"
+                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Update A2</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Kontak Valid (4 Kolom) -->
+          <div class="lg:col-span-4 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Kontak Valid (Ada No. HP)</span>
+              <div class="p-2 rounded-xl bg-blue-100 text-blue-600">
+                <i data-lucide="phone-call" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="my-2 flex items-baseline gap-3">
+              <span class="text-4xl font-extrabold text-slate-800" id="statTotalContacts">0</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Terfilter Otomatis</span>
+            </div>
+            <p class="text-xs text-slate-500">Baris tanpa nomor handphone otomatis disembunyikan dari tabel & ekspor.</p>
+          </div>
+        </div>
+
+        <!-- DATA SHEET "Hasil Pencarian" + TOMBOL EKSPOR (EXCEL, CSV, PDF) -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800">Data Sheet: <span class="text-indigo-600">Hasil Pencarian</span></h3>
+              <p class="text-xs text-slate-500">Menampilkan baris yang memiliki nomor handphone aktif.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Pencarian Cepat -->
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                <input type="text" id="tableSearchInput" onkeyup="filterTableRows()" placeholder="Cari nama / nomor..."
+                  class="pl-9 pr-3 py-2 rounded-xl bg-white/90 border border-slate-200/80 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-56" />
+              </div>
+
+              <!-- Download Excel -->
+              <button onclick="exportData('xlsx')"
+                class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span>Excel (.xlsx)</span>
+              </button>
+
+              <!-- Download CSV -->
+              <button onclick="exportData('csv')"
+                class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>CSV</span>
+              </button>
+
+              <!-- Download PDF -->
+              <button onclick="exportData('pdf')"
+                class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                <span>PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TABEL DATA RESPONSIVE -->
+          <div class="overflow-x-auto rounded-2xl border border-white/80 bg-white/60 max-h-[460px]">
+            <table class="w-full text-left border-collapse" id="resultsTable">
+              <thead class="bg-indigo-50/90 sticky top-0 z-10 backdrop-blur-md">
+                <tr id="tableHeadRow">
+                  <th class="p-3.5 text-xs font-bold text-slate-600">Memuat data...</th>
+                </tr>
+              </thead>
+              <tbody id="tableBodyRows" class="divide-y divide-slate-200/60 text-xs font-medium text-slate-700">
+                <tr>
+                  <td class="p-6 text-center text-slate-400">Menunggu sinkronisasi dari Google Spreadsheet...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 2: PENGIRIMAN WHATSAPP INTERAKTIF
+      ====================================================== -->
+      <section id="tab-whatsapp" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- KOLOM KIRI: DAFTAR SCROLL NOMOR TUJUAN (Phone_Number & Name) -->
+          <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col h-[640px]">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-800">Daftar Tujuan (Phone_Number)</h3>
+                <p class="text-[11px] text-slate-500">Scroll & pilih nomor tujuan untuk mengirim pesan</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold" id="waListCount">0</span>
+            </div>
+
+            <div class="relative mb-3">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="waContactSearch" onkeyup="renderWaContactList()" placeholder="Filter nama atau nomor HP..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl bg-white/90 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <!-- Area Scroll Kontak -->
+            <div id="waScrollList" class="flex-1 overflow-y-auto space-y-2 pr-1">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN: COMPOSER PESAN WHATSAPP -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-800">Composer Pesan WhatsApp</h3>
+                  <p class="text-xs text-slate-500">Gunakan variabel <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">{name}</code> untuk sapaan otomatis dari kolom <b>Name</b>.</p>
+                </div>
+                <button onclick="openWaSenderModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition">
+                  <i data-lucide="smartphone" class="w-3.5 h-3.5 inline mr-1"></i>Login WA Pengirim
+                </button>
+              </div>
+
+              <!-- Info Penerima Terpilih -->
+              <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-indigo-500 block">Target Penerima Saat Ini:</span>
+                  <div class="text-sm font-extrabold text-slate-800" id="selectedTargetDisplay">Belum ada nomor dipilih (pilih dari daftar kiri)</div>
+                </div>
+                <span id="sentBadge" class="hidden px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Terkirim</span>
+              </div>
+
+              <!-- Input Teks Isi Pesan -->
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-xs font-bold text-slate-700">Isi Pesan WhatsApp</label>
+                  <button type="button" onclick="insertNameTag()" class="text-[11px] font-bold text-indigo-600 hover:underline">+ Sisipkan {name}</button>
+                </div>
+                <textarea id="waMessageText" rows="5" oninput="updateWaPreview()"
+                  placeholder="Halo Kak {name}, kami memiliki penawaran spesial untuk Anda..."
+                  class="w-full p-3.5 rounded-2xl bg-white/90 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-800">Halo Kak {name}, perkenalkan kami ingin berbagi informasi penting untuk Anda.</textarea>
+              </div>
+
+              <!-- Input Gambar & Link untuk Pesan -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Lampiran Gambar (Upload / URL)</label>
+                  <div class="flex gap-2">
+                    <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-dashed border-indigo-300 hover:bg-indigo-50/50 text-xs font-bold text-indigo-600 transition">
+                      <i data-lucide="image-plus" class="w-4 h-4"></i>
+                      <span id="uploadImgLabel">Pilih Gambar</span>
+                      <input type="file" id="waImageFile" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+                    </label>
+                    <button type="button" onclick="clearImageAttachment()" id="btnClearImg" class="hidden px-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <input type="text" id="waImageUrl" oninput="updateWaPreview()" placeholder="Atau tempel URL gambar..."
+                    class="mt-2 w-full px-3 py-2 rounded-xl bg-white/90 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Tautan / Link Tambahan</label>
+                  <div class="relative">
+                    <i data-lucide="external-link" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                    <input type="url" id="waExtraLink" oninput="updateWaPreview()" placeholder="https://website-anda.com/promo"
+                      class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/90 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1.5">Link dan gambar akan otomatis disematkan dalam pesan.</p>
+                </div>
+              </div>
+
+              <!-- Live Preview Pesan -->
+              <div class="p-3.5 rounded-2xl bg-[#e7ffdb]/90 border border-emerald-200 text-slate-800">
+                <span class="text-[10px] font-bold uppercase text-emerald-700 block mb-1">Pratinjau Pesan Akhir:</span>
+                <pre id="waLivePreview" class="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-800"></pre>
+              </div>
+            </div>
+
+            <!-- Tombol Kirim & Navigasi Next -->
+            <div class="pt-4 mt-4 border-t border-slate-200/70 flex flex-col sm:flex-row gap-3">
+              <button onclick="sendWhatsAppNow()"
+                class="flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Kirim ke WhatsApp Sekarang</span>
+              </button>
+
+              <button onclick="selectNextContact()"
+                class="py-3 px-4 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                <span>Nomor Berikutnya</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 3: MANAJEMEN AKSES USER (KHUSUS ADMIN PUGUH)
+      ====================================================== -->
+      <section id="tab-users" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Form Tambah / Edit User dengan Expire Date -->
+          <div class="lg:col-span-5 glass-card rounded-3xl p-6">
+            <h3 class="text-base font-extrabold text-slate-800 mb-1">Kelola Akses Pengguna</h3>
+            <p class="text-xs text-slate-500 mb-5">Tentukan batas waktu akses (Hari, Bulan, Tahun, Jam) untuk setiap user.</p>
+
+            <form onsubmit="handleSaveUserSubmit(event)" autocomplete="off" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+                <input type="text" id="formUserUsername" required autocomplete="off" placeholder="Contoh: budi_marketing"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                <input type="text" id="formUserPassword" required autocomplete="off" placeholder="Masukkan password user"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Masa Berlaku (Expire Date & Waktu)</label>
+                <input type="datetime-local" id="formUserExpire" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                
+                <!-- Preset Durasi Cepat -->
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button type="button" onclick="setExpirePreset(1)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">+1 Hari</button>
+                  <button type="button" onclick="setExpirePreset(7)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">+7 Hari</button>
+                  <button type="button" onclick="setExpirePreset(30)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">+1 Bulan</button>
+                  <button type="button" onclick="setExpirePreset(365)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">+1 Tahun</button>
+                </div>
+              </div>
+
+              <button type="submit" id="btnSaveUser"
+                class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+                Simpan Akses User
+              </button>
+            </form>
+          </div>
+
+          <!-- Tabel Daftar User Aktif -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-6">
+            <h3 class="text-base font-extrabold text-slate-800 mb-4">Daftar Akun Terdaftar</h3>
+            <div class="overflow-x-auto rounded-2xl border border-white bg-white/70">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-indigo-50/90 text-xs font-bold text-slate-600">
+                  <tr>
+                    <th class="p-3.5">Username</th>
+                    <th class="p-3.5">Password</th>
+                    <th class="p-3.5">Role</th>
+                    <th class="p-3.5">Expire Date</th>
+                    <th class="p-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-200/70 text-xs font-medium">
+                  <!-- Diisi dinamis -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL LOGIN WHATSAPP PENGIRIM (KONEKSI SESI PENGIRIM)
+  ========================================================== -->
+  <div id="waSenderModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-shell bg-white/95 rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-800">Login Nomor WhatsApp Pengirim</h3>
+        <button onclick="closeWaSenderModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        Masukkan nomor WhatsApp Anda sebagai pengirim. Aplikasi akan menghubungkan sesi pengiriman langsung melalui WhatsApp Web / Aplikasi WhatsApp perangkat Anda.
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Pengirim (Format Internasional)</label>
+          <input type="text" id="senderPhoneInput" placeholder="Contoh: 6281234567890"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex gap-2.5">
+          <button onclick="saveSenderPhone(false)"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+            Simpan & Aktifkan Nomor
+          </button>
+          <button onclick="saveSenderPhone(true)"
+            class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Buka WhatsApp Web untuk Login QR">
+            Buka WA Web
+          </button>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <section id="vwa" hidden>
-      <h2>Akun WhatsApp pengirim</h2>
-      <div class="card" style="display:grid;gap:1rem">
-        <div class="tools"><span class="pill warn" id="waPill">Memeriksa…</span><span class="mut" id="waMe"></span></div>
-        <div class="row"><button class="btn" id="waGo">Hubungkan / tampilkan QR</button><button class="btn alt" id="waOut">Putuskan</button></div>
-        <div id="qrbox" hidden><img class="qr" id="qr" alt="Kode QR WhatsApp"><p class="mut" style="margin-top:.5rem">Buka WhatsApp di ponsel → Perangkat tertaut → Tautkan perangkat, lalu pindai kode ini.</p></div>
-      </div>
-    </section>
+  <!-- =========================================================
+       TOAST NOTIFIKASI
+  ========================================================== -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-slate-800 text-white text-xs font-bold shadow-xl flex items-center gap-2.5">
+    <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
+    <span id="toastMsg">Notifikasi</span>
+  </div>
 
-    <section id="vadmin" hidden>
-      <h2>Admin</h2>
-      <div class="card">
-        <h3>Tambah pengguna</h3>
-        <div class="row" style="margin-top:.7rem">
-          <div><label for="nu">Username</label><input id="nu"></div>
-          <div><label for="np">Kata sandi</label><input id="np" type="text"></div>
-          <div><label for="nr">Peran</label><select id="nr"><option value="user">User</option><option value="admin">Admin</option></select></div>
-          <div><label for="na">Masa aktif</label><input id="na" type="number" min="1" value="30"></div>
-          <div><label for="nt">Satuan</label><select id="nt"><option>hari</option><option>minggu</option><option>bulan</option><option>tahun</option></select></div>
-          <button class="btn" id="addU">Tambah</button>
-        </div>
-      </div>
-      <div class="tw"><table><thead><tr><th>Username</th><th>Peran</th><th>Berlaku sampai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ub"></tbody></table></div>
-      <div class="card">
-        <h3>Gateway WhatsApp</h3>
-        <div class="row" style="margin-top:.7rem">
-          <div style="flex-grow:3"><label for="cu">URL gateway (WAHA)</label><input id="cu" placeholder="https://waha.domain-anda.com"></div>
-          <div><label for="cs">Sesi</label><input id="cs" placeholder="default"></div>
-          <div><label for="ck">API key</label><input id="ck" type="password" placeholder="(biarkan kosong = tetap)"></div>
-          <button class="btn" id="cfgSave">Simpan</button>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
-<div id="toast" role="status"></div>
+  <script>
+    // STATE APLIKASI
+    let currentUser = null;
+    let currentPass = null;
+    let currentRole = null;
+    let sheetHeaders = [];
+    let sheetRows = [];
+    let validContacts = [];
+    let selectedContactIndex = -1;
+    let sentHistory = new Set();
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script>
-const API = 'https://script.google.com/macros/s/AKfycbz43qPMJYeX0SjaeQo64AyPBW4_D98oEHJlySwJlmHFANWiB-E_OTDmIjqGbOuaTmShLA/exec'; // URL Web App Apps Script
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} }, del: k => { try { localStorage.removeItem(k) } catch (e) {} } };
-const fmt = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-let tok = store.get('tok'), me = null, DATA = { head: [], rows: [], pi: 0, ni: -1 }, view = [], poll = null;
+    // Inisialisasi Icon & Config
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const savedUrl = localStorage.getItem('astra_gas_url') || DEFAULT_GAS_URL;
+      document.getElementById('gasUrlInput').value = savedUrl;
 
-function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3800); }
-async function api(action, d = {}) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: tok, ...d }) });
-  const j = await r.json();
-  if (!j.ok) { if (j.auth && tok) logout(j.error); throw new Error(j.error); }
-  return j;
-}
-async function busy(b, fn) { b.disabled = true; try { await fn() } catch (e) { toast(e.message, 1) } finally { b.disabled = false } }
+      const savedSender = localStorage.getItem('astra_wa_sender');
+      if (savedSender) {
+        updateSenderUI(savedSender);
+      }
+      setExpirePreset(30); // Default preset 30 hari di form admin
+      updateWaPreview();
+    });
 
-/* ---- auth ---- */
-$('#lgo').onclick = e => busy(e.currentTarget, async () => {
-  const r = await api('login', { username: $('#lu').value.trim(), password: $('#lp').value });
-  tok = r.token; store.set('tok', tok); enter(r);
-});
-$('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lgo').click(); };
-function enter(r) {
-  me = r; $('#login').hidden = true; $('#app').hidden = false;
-  $('#chip').innerHTML = `<b>${esc(r.username)}</b><br>aktif sampai ${fmt(r.expires)}`;
-  $('#navAdmin').hidden = r.role !== 'admin';
-  tab('vdata'); loadUrl(); loadData();
-}
-function logout(msg) {
-  tok = null; me = null; store.del('tok'); clearInterval(poll);
-  $('#app').hidden = true; $('#login').hidden = false; $('#lp').value = '';
-  if (msg) toast(msg, 1);
-}
-$('#out').onclick = () => logout();
-if (tok) api('me').then(enter).catch(() => logout());
+    function getGasUrl() {
+      return localStorage.getItem('astra_gas_url') || DEFAULT_GAS_URL;
+    }
 
-/* ---- tabs ---- */
-function tab(id) {
-  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== id);
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === id));
-  clearInterval(poll);
-  if (id === 'vwa') { waRefresh(); poll = setInterval(waRefresh, 4000); }
-  if (id === 'vadmin') { loadUsers(); loadCfg(); }
-  if (id === 'vsend') { buildQueue(); waRefresh(); }
-}
-document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.dataset.v); };
+    function toggleApiConfig() {
+      document.getElementById('apiConfigBox').classList.toggle('hidden');
+    }
 
-/* ---- data ---- */
-async function loadUrl() { try { $('#url').value = (await api('url_get')).value; } catch (e) { toast(e.message, 1); } }
-$('#saveUrl').onclick = e => busy(e.currentTarget, async () => { await api('url_set', { value: $('#url').value.trim() }); toast('Tersimpan. Memuat ulang data…'); await sleep(2500); await loadData(); });
-$('#reload').onclick = e => busy(e.currentTarget, loadData);
-async function loadData() { DATA = await api('data'); applyFilter(); }
-function applyFilter() {
-  const q = $('#q').value.trim().toLowerCase();
-  view = q ? DATA.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q))) : DATA.rows;
-  $('#th').innerHTML = '<tr>' + DATA.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
-  $('#tb').innerHTML = view.slice(0, 500).map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') || `<tr><td colspan="${DATA.head.length || 1}">Belum ada kontak dengan nomor HP.</td></tr>`;
-  $('#cnt').textContent = view.length + ' kontak';
-  $('#note').textContent = view.length > 500 ? 'Tabel menampilkan 500 baris pertama; unduhan dan pengiriman memakai semua data.' : 'Baris tanpa nomor HP disembunyikan.';
-  ['#dx', '#dc', '#dp'].forEach(i => $(i).disabled = !view.length);
-}
-$('#q').oninput = applyFilter;
+    function saveGasUrl() {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      if (!val) return showToast('URL tidak boleh kosong.');
+      localStorage.setItem('astra_gas_url', val);
+      showToast('URL Apps Script berhasil disimpan.');
+      toggleApiConfig();
+    }
 
-/* ---- unduh ---- */
-const stamp = () => new Date().toISOString().slice(0, 10);
-function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-$('#dx').onclick = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([DATA.head, ...view]), 'Hasil Pencarian'); XLSX.writeFile(wb, `hasil-pencarian-${stamp()}.xlsx`); };
-$('#dc').onclick = () => { const q = v => '"' + String(v).replace(/"/g, '""') + '"'; dl(new Blob(['\ufeff' + [DATA.head, ...view].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `hasil-pencarian-${stamp()}.csv`); };
-$('#dp').onclick = () => { const d = new jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }); d.setFontSize(12); d.text('Hasil Pencarian', 30, 30); d.autoTable({ head: [DATA.head], body: view, startY: 42, styles: { fontSize: 7, cellPadding: 3 }, headStyles: { fillColor: [30, 107, 74] } }); d.save(`hasil-pencarian-${stamp()}.pdf`); };
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 3500);
+    }
 
-/* ---- WhatsApp ---- */
-const ST = { WORKING: ['Terhubung', ''], SCAN_QR_CODE: ['Menunggu scan QR', 'warn'], STARTING: ['Memulai…', 'warn'], STOPPED: ['Belum terhubung', 'err'], FAILED: ['Gagal', 'err'], ERROR: ['Gateway bermasalah', 'err'] };
-let waState = '';
-function waBadge() { const [t, c] = ST[waState] || ['—', 'warn']; const p = $('#waPill2'); p.textContent = 'WA: ' + t; p.className = 'pill ' + c; }
-async function waRefresh() {
-  try {
-    const s = await api('wa_status'); waState = s.status;
-    const [t, c] = ST[s.status] || [s.status, 'warn'];
-    $('#waPill').textContent = t; $('#waPill').className = 'pill ' + c; $('#waMe').textContent = s.me ? 'Pengirim: ' + s.me : '';
-    if (s.status === 'SCAN_QR_CODE') { $('#qr').src = (await api('wa_qr')).img; $('#qrbox').hidden = false; } else $('#qrbox').hidden = true;
-  } catch (e) { waState = 'ERROR'; $('#waPill').textContent = 'Gateway bermasalah'; $('#waPill').className = 'pill err'; $('#waMe').textContent = e.message; }
-  waBadge();
-}
-$('#waGo').onclick = e => busy(e.currentTarget, async () => { await api('wa_start'); await sleep(1500); await waRefresh(); });
-$('#waOut').onclick = e => busy(e.currentTarget, async () => { if (confirm('Putuskan WhatsApp pengirim?')) { await api('wa_logout'); await waRefresh(); } });
+    // API HELPER
+    async function callBackend(payload) {
+      const url = getGasUrl();
+      if (!url || url.includes('GANTI_DENGAN_ID')) {
+        throw new Error('Silakan atur URL Web App Google Apps Script terlebih dahulu melalui ikon gerigi.');
+      }
+      const res = await fetch(url, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
 
-/* ---- kirim satu per satu ---- */
-let queue = [], idx = 0, st = {};
-const pkey = r => String(r[DATA.pi]).replace(/\D/g, '').replace(/^0/, '62');
-const nm = r => (DATA.ni >= 0 ? String(r[DATA.ni]).trim() : '') || 'Kak';
-const body = r => $('#msg').value.replace(/\{nama\}/gi, nm(r));
-const LBL = { ok: 'Terkirim', fail: 'Gagal', skip: 'Dilewati' };
-function buildQueue() {
-  const seen = new Set();
-  queue = view.filter(r => { const k = pkey(r); if (seen.has(k)) return false; seen.add(k); return true; });
-  idx = Math.min(idx, Math.max(queue.length - 1, 0)); renderSend();
-}
-function renderSend() {
-  const r = queue[idx], n = queue.length;
-  $('#sendTo').textContent = n + ' tujuan';
-  ['#send', '#skip', '#prev'].forEach(i => $(i).disabled = !r);
-  if (!r) { $('#who').textContent = 'Tidak ada tujuan'; $('#ph').textContent = ''; $('#pos').textContent = ''; $('#pv').textContent = ''; $('#ql').innerHTML = ''; return; }
-  $('#who').textContent = nm(r); $('#ph').textContent = r[DATA.pi]; $('#pos').textContent = `${idx + 1} dari ${n}`; $('#pv').textContent = body(r);
-  $('#prev').disabled = idx === 0;
-  const from = Math.max(0, idx - 3);
-  $('#ql').innerHTML = queue.slice(from, from + 300).map((q, j) => { const i = from + j, s = st[pkey(q)]; return `<button class="qi${i === idx ? ' on' : ''}" data-i="${i}"><span>${esc(nm(q))}</span><small>${esc(q[DATA.pi])}</small><em class="${s || ''}">${LBL[s] || ''}</em></button>`; }).join('');
-}
-const go = d => { idx = Math.min(Math.max(idx + d, 0), queue.length - 1); renderSend(); };
-$('#msg').oninput = () => { const r = queue[idx]; if (r) $('#pv').textContent = body(r); };
-$('#ql').onclick = e => { const b = e.target.closest('.qi'); if (b) { idx = +b.dataset.i; renderSend(); } };
-$('#prev').onclick = () => go(-1);
-$('#skip').onclick = () => { const r = queue[idx]; if (r) { st[pkey(r)] = 'skip'; go(1); } };
-$('#rst').onclick = () => { if (confirm('Hapus semua status terkirim/lewati?')) { st = {}; idx = 0; renderSend(); } };
-$('#send').onclick = e => busy(e.currentTarget, async () => {
-  const r = queue[idx]; if (!r) return;
-  if (!$('#msg').value.trim()) throw new Error('Tulis isi pesan dulu');
-  if (st[pkey(r)] === 'ok' && !confirm('Pesan ke penerima ini sudah terkirim. Kirim lagi?')) return;
-  if (waState !== 'WORKING') { await waRefresh(); if (waState !== 'WORKING') throw new Error('WhatsApp pengirim belum terhubung. Buka tab WhatsApp.'); }
-  try { await api('wa_send', { phone: r[DATA.pi], text: body(r) }); }
-  catch (err) { st[pkey(r)] = 'fail'; renderSend(); throw err; }
-  st[pkey(r)] = 'ok'; toast('Terkirim ke ' + nm(r)); go(1); if (idx === queue.indexOf(r)) renderSend();
-});
+    // =========================================================
+    // 1. AUTENTIKASI & KONTROL MASA BERLAKU
+    // =========================================================
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value.trim();
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
 
-/* ---- admin ---- */
-async function loadUsers() {
-  const { users } = await api('user_list');
-  $('#ub').innerHTML = users.map(u => { const exp = new Date(u.expires) < new Date(); return `<tr><td>${esc(u.username)}</td><td>${u.role}</td><td>${fmt(u.expires)}</td><td><span class="pill ${exp || !u.active ? 'err' : ''}">${exp ? 'Kedaluwarsa' : u.active ? 'Aktif' : 'Nonaktif'}</span></td>
-  <td><button class="btn alt sm" data-a="ext" data-u="${esc(u.username)}">Perpanjang</button> <button class="btn alt sm" data-a="act" data-v="${!u.active}" data-u="${esc(u.username)}">${u.active ? 'Nonaktifkan' : 'Aktifkan'}</button> <button class="btn alt sm" data-a="pw" data-u="${esc(u.username)}">Sandi</button> <button class="btn bad sm" data-a="del" data-u="${esc(u.username)}">Hapus</button></td></tr>`; }).join('');
-}
-$('#ub').onclick = e => { const b = e.target.closest('button'); if (!b) return; busy(b, async () => {
-  const u = b.dataset.u, a = b.dataset.a;
-  if (a === 'ext') { const m = (prompt('Tambah masa aktif (contoh: 7 hari, 2 minggu, 3 bulan, 1 tahun)') || '').match(/(\d+)\s*(hari|minggu|bulan|tahun)/i); if (!m) return; await api('user_extend', { username: u, amount: +m[1], unit: m[2].toLowerCase() }); }
-  if (a === 'act') await api('user_active', { username: u, active: b.dataset.v === 'true' });
-  if (a === 'pw') { const p = prompt('Kata sandi baru untuk ' + u + ' (min. 6 karakter)'); if (!p) return; await api('user_pass', { username: u, password: p }); toast('Kata sandi diganti'); }
-  if (a === 'del') { if (!confirm('Hapus ' + u + '?')) return; await api('user_delete', { username: u }); }
-  await loadUsers();
-}); };
-$('#addU').onclick = e => busy(e.currentTarget, async () => { await api('user_add', { username: $('#nu').value, password: $('#np').value, role: $('#nr').value, amount: +$('#na').value, unit: $('#nt').value }); $('#nu').value = $('#np').value = ''; toast('Pengguna ditambahkan'); await loadUsers(); });
-async function loadCfg() { const c = await api('cfg_get'); $('#cu').value = c.url; $('#cs').value = c.session; $('#ck').placeholder = c.hasKey ? '(tersimpan — kosongkan untuk tetap)' : 'API key'; }
-$('#cfgSave').onclick = e => busy(e.currentTarget, async () => { await api('cfg_set', { url: $('#cu').value, session: $('#cs').value, key: $('#ck').value }); $('#ck').value = ''; toast('Pengaturan gateway tersimpan'); });
-</script>
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memverifikasi Akses...</span>';
+
+      try {
+        const res = await callBackend({ action: 'login', username, password });
+        if (!res.success) {
+          errBox.textContent = res.message;
+          errBox.classList.remove('hidden');
+        } else {
+          currentUser = res.user.username;
+          currentPass = password;
+          currentRole = res.user.role;
+
+          // Update UI Profil
+          document.getElementById('headerGreeting').textContent = currentUser;
+          document.getElementById('sidebarUsername').textContent = currentUser;
+          document.getElementById('sidebarAvatar').textContent = currentUser.charAt(0).toUpperCase();
+          document.getElementById('sidebarRole').textContent = currentRole === 'admin' ? 'Administrator' : 'User Terdaftar';
+          
+          if (currentRole === 'admin') {
+            document.getElementById('sidebarExpire').textContent = 'Akses Permanen (Admin)';
+            document.getElementById('nav-users').classList.remove('hidden');
+          } else {
+            const exp = res.user.expireDate ? new Date(res.user.expireDate).toLocaleString('id-ID') : '-';
+            document.getElementById('sidebarExpire').textContent = exp;
+            document.getElementById('nav-users').classList.add('hidden');
+          }
+
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('appView').classList.remove('hidden');
+
+          await refreshAllData();
+          if (currentRole === 'admin') loadUsersList();
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Masuk ke Aplikasi</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        lucide.createIcons();
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      currentPass = null;
+      currentRole = null;
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      ['dashboard', 'whatsapp', 'users'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        const nav = document.getElementById('nav-' + t);
+        if (nav) {
+          nav.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+          nav.classList.add('text-slate-600');
+        }
+      });
+
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      const activeNav = document.getElementById('nav-' + tabName);
+      if (activeNav) {
+        activeNav.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+        activeNav.classList.remove('text-slate-600');
+      }
+    }
+
+    // =========================================================
+    // 2. SINKRONISASI DATA & EDITOR importURL!A2
+    // =========================================================
+    async function refreshAllData() {
+      const btn = document.getElementById('btnRefresh');
+      btn.classList.add('animate-spin');
+
+      try {
+        const res = await callBackend({
+          action: 'getDashboardData',
+          username: currentUser,
+          password: currentPass
+        });
+
+        if (!res.success) {
+          showToast(res.message);
+          if (res.message.includes('berakhir')) logout();
+          return;
+        }
+
+        document.getElementById('importUrlA2Input').value = res.importUrlA2 || '';
+        sheetHeaders = res.headers || [];
+        sheetRows = res.rows || [];
+
+        document.getElementById('statTotalContacts').textContent = sheetRows.length;
+        renderDataTable();
+        extractWhatsAppContacts();
+      } catch (err) {
+        showToast('Gagal memuat data: ' + err.message);
+      } finally {
+        btn.classList.remove('animate-spin');
+      }
+    }
+
+    async function saveImportUrlA2() {
+      const newValue = document.getElementById('importUrlA2Input').value.trim();
+      const btn = document.getElementById('btnSaveA2');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menyimpan...</span>';
+
+      try {
+        const res = await callBackend({
+          action: 'updateImportUrl',
+          username: currentUser,
+          password: currentPass,
+          newValue: newValue
+        });
+
+        if (res.success) {
+          showToast('Sel importURL!A2 diperbarui! Memuat ulang Hasil Pencarian...');
+          await refreshAllData();
+        } else {
+          showToast(res.message);
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Update A2</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function renderDataTable() {
+      const thead = document.getElementById('tableHeadRow');
+      const tbody = document.getElementById('tableBodyRows');
+
+      if (!sheetHeaders.length) {
+        thead.innerHTML = '<th class="p-3.5 text-xs font-bold text-slate-500">Sheet Hasil Pencarian Kosong</th>';
+        tbody.innerHTML = '';
+        return;
+      }
+
+      thead.innerHTML = sheetHeaders.map(h => `<th class="p-3.5 text-xs font-extrabold text-slate-700 whitespace-nowrap">${escapeHtml(h)}</th>`).join('') +
+        '<th class="p-3.5 text-xs font-extrabold text-slate-700 text-right">Aksi Cepat</th>';
+
+      if (!sheetRows.length) {
+        tbody.innerHTML = `<tr><td colspan="${sheetHeaders.length + 1}" class="p-6 text-center text-slate-400">Tidak ada data dengan nomor handphone yang valid.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sheetRows.map((row, idx) => {
+        const cells = row.map(cell => `<td class="p-3.5 whitespace-nowrap">${escapeHtml(cell)}</td>`).join('');
+        return `<tr class="hover:bg-indigo-50/50 transition">
+          ${cells}
+          <td class="p-3.5 text-right whitespace-nowrap">
+            <button onclick="jumpToWhatsApp(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold transition">
+              Kirim WA
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function filterTableRows() {
+      const q = document.getElementById('tableSearchInput').value.toLowerCase();
+      const trs = document.querySelectorAll('#tableBodyRows tr');
+      trs.forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    // =========================================================
+    // 3. EKSPOR FILE: EXCEL (.XLSX), CSV, DAN PDF
+    // =========================================================
+    function exportData(format) {
+      if (!sheetRows.length) return showToast('Tidak ada data untuk diunduh.');
+
+      const fileName = 'Hasil_Pencarian_' + new Date().toISOString().slice(0, 10);
+
+      if (format === 'xlsx' || format === 'csv') {
+        const wsData = [sheetHeaders, ...sheetRows];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Hasil Pencarian');
+
+        if (format === 'xlsx') {
+          XLSX.writeFile(wb, fileName + '.xlsx');
+        } else {
+          XLSX.writeFile(wb, fileName + '.csv', { bookType: 'csv' });
+        }
+        showToast(`Berhasil mengunduh ${fileName}.${format}`);
+      } else if (format === 'pdf') {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape' });
+        doc.setFontSize(14);
+        doc.text('Laporan Data Hasil Pencarian (Kontak Valid)', 14, 15);
+        doc.autoTable({
+          head: [sheetHeaders],
+          body: sheetRows,
+          startY: 22,
+          styles: { fontSize: 8 },
+          headStyles: { fillColor: [79, 70, 229] }
+        });
+        doc.save(fileName + '.pdf');
+        showToast(`Berhasil mengunduh ${fileName}.pdf`);
+      }
+    }
+
+    // =========================================================
+    // 4. WHATSAPP SENDER, SCROLL CONTACT & MESSAGE COMPOSER
+    // =========================================================
+    function openWaSenderModal() {
+      document.getElementById('senderPhoneInput').value = localStorage.getItem('astra_wa_sender') || '';
+      document.getElementById('waSenderModal').classList.remove('hidden');
+    }
+
+    function closeWaSenderModal() {
+      document.getElementById('waSenderModal').classList.add('hidden');
+    }
+
+    function saveSenderPhone(openWaWeb) {
+      let num = document.getElementById('senderPhoneInput').value.replace(/[^0-9]/g, '');
+      if (!num) return showToast('Masukkan nomor WhatsApp yang valid.');
+      if (num.startsWith('0')) num = '62' + num.slice(1);
+
+      localStorage.setItem('astra_wa_sender', num);
+      updateSenderUI(num);
+      closeWaSenderModal();
+      showToast('Nomor WhatsApp pengirim aktif: +' + num);
+
+      if (openWaWeb) {
+        window.open('https://web.whatsapp.com/', '_blank');
+      }
+    }
+
+    function updateSenderUI(num) {
+      document.getElementById('waSenderLabel').textContent = 'WA Pengirim: +' + num;
+    }
+
+    function extractWhatsAppContacts() {
+      const phoneIdx = sheetHeaders.findIndex(h => String(h).trim().toLowerCase().replace(/[\s_-]/g, '') === 'phonenumber');
+      const nameIdx = sheetHeaders.findIndex(h => String(h).trim().toLowerCase() === 'name');
+
+      validContacts = sheetRows.map((row, rowIndex) => {
+        const rawPhone = phoneIdx !== -1 ? String(row[phoneIdx] || '') : '';
+        const cleanPhone = normalizeIndoPhone(rawPhone);
+        const name = nameIdx !== -1 && row[nameIdx] ? String(row[nameIdx]).trim() : 'Pelanggan';
+        return { rowIndex, name, phone: cleanPhone, rawPhone };
+      }).filter(c => c.phone.length >= 9);
+
+      document.getElementById('waListCount').textContent = validContacts.length;
+      renderWaContactList();
+
+      if (validContacts.length > 0 && selectedContactIndex === -1) {
+        selectContact(0);
+      }
+    }
+
+    function normalizeIndoPhone(raw) {
+      let digits = String(raw).replace(/[^0-9]/g, '');
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function renderWaContactList() {
+      const q = document.getElementById('waContactSearch').value.toLowerCase();
+      const container = document.getElementById('waScrollList');
+
+      const filtered = validContacts
+        .map((c, idx) => ({ ...c, idx }))
+        .filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Tidak ada nomor ditemukan.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const isSelected = c.idx === selectedContactIndex;
+        const isSent = sentHistory.has(c.phone);
+        return `
+          <div onclick="selectContact(${c.idx})"
+            class="cursor-pointer p-3 rounded-2xl border transition flex items-center justify-between ${
+              isSelected
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                : 'bg-white/80 hover:bg-white text-slate-800 border-white'
+            }">
+            <div class="overflow-hidden pr-2">
+              <div class="text-xs font-extrabold truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] ${isSelected ? 'text-indigo-100' : 'text-slate-500'} font-mono mt-0.5">+${c.phone}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${isSent ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'}">Terkirim</span>` : ''}
+              <i data-lucide="chevron-right" class="w-4 h-4 ${isSelected ? 'text-white' : 'text-slate-400'}"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectContact(idx) {
+      if (idx < 0 || idx >= validContacts.length) return;
+      selectedContactIndex = idx;
+      const contact = validContacts[idx];
+      document.getElementById('selectedTargetDisplay').textContent = `${contact.name} (+${contact.phone})`;
+      
+      const badge = document.getElementById('sentBadge');
+      if (sentHistory.has(contact.phone)) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      renderWaContactList();
+      updateWaPreview();
+    }
+
+    function jumpToWhatsApp(rowIndex) {
+      const foundIdx = validContacts.findIndex(c => c.rowIndex === rowIndex);
+      if (foundIdx !== -1) {
+        selectContact(foundIdx);
+        switchTab('whatsapp');
+      }
+    }
+
+    function selectNextContact() {
+      if (!validContacts.length) return;
+      const next = (selectedContactIndex + 1) % validContacts.length;
+      selectContact(next);
+    }
+
+    function insertNameTag() {
+      const textarea = document.getElementById('waMessageText');
+      textarea.value += ' {name}';
+      updateWaPreview();
+    }
+
+    async function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const label = document.getElementById('uploadImgLabel');
+      label.textContent = 'Mengunggah ke Drive...';
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const res = await callBackend({
+            action: 'uploadImageToDrive',
+            username: currentUser,
+            password: currentPass,
+            base64Data: e.target.result,
+            fileName: file.name,
+            mimeType: file.type
+          });
+
+          if (res.success) {
+            document.getElementById('waImageUrl').value = res.url;
+            document.getElementById('btnClearImg').classList.remove('hidden');
+            label.textContent = file.name.slice(0, 14) + '...';
+            updateWaPreview();
+            showToast('Gambar siap disematkan ke pesan WhatsApp!');
+          } else {
+            label.textContent = 'Pilih Gambar';
+            showToast(res.message);
+          }
+        } catch (err) {
+          label.textContent = 'Pilih Gambar';
+          showToast('Gagal upload gambar: ' + err.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImageAttachment() {
+      document.getElementById('waImageFile').value = '';
+      document.getElementById('waImageUrl').value = '';
+      document.getElementById('uploadImgLabel').textContent = 'Pilih Gambar';
+      document.getElementById('btnClearImg').classList.add('hidden');
+      updateWaPreview();
+    }
+
+    function buildFinalMessage() {
+      const contact = validContacts[selectedContactIndex] || { name: 'Pelanggan' };
+      let text = document.getElementById('waMessageText').value || '';
+      text = text.replace(/\{name\}/gi, contact.name);
+
+      const imgUrl = document.getElementById('waImageUrl').value.trim();
+      const extraLink = document.getElementById('waExtraLink').value.trim();
+
+      let parts = [text.trim()];
+      if (imgUrl) parts.push('\n🖼️ Lampiran Gambar:\n' + imgUrl);
+      if (extraLink) parts.push('\n🔗 Tautan:\n' + extraLink);
+
+      return parts.filter(Boolean).join('\n');
+    }
+
+    function updateWaPreview() {
+      document.getElementById('waLivePreview').textContent = buildFinalMessage();
+    }
+
+    function sendWhatsAppNow() {
+      if (selectedContactIndex === -1 || !validContacts[selectedContactIndex]) {
+        return showToast('Pilih nomor tujuan terlebih dahulu dari daftar.');
+      }
+
+      const sender = localStorage.getItem('astra_wa_sender');
+      if (!sender) {
+        showToast('Silakan login/atur nomor WhatsApp Pengirim terlebih dahulu.');
+        openWaSenderModal();
+        return;
+      }
+
+      const target = validContacts[selectedContactIndex];
+      const finalMsg = buildFinalMessage();
+      const waUrl = `https://api.whatsapp.com/send?phone=${target.phone}&text=${encodeURIComponent(finalMsg)}`;
+
+      sentHistory.add(target.phone);
+      renderWaContactList();
+      document.getElementById('sentBadge').classList.remove('hidden');
+
+      window.open(waUrl, '_blank');
+    }
+
+    // =========================================================
+    // 5. MANAJEMEN USER & EXPIRE DATE (KHUSUS ADMIN)
+    // =========================================================
+    function setExpirePreset(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      const localISOTime = new Date(d - tzOffset).toISOString().slice(0, 16);
+      document.getElementById('formUserExpire').value = localISOTime;
+    }
+
+    async function loadUsersList() {
+      try {
+        const res = await callBackend({
+          action: 'getUsers',
+          username: currentUser,
+          password: currentPass
+        });
+        if (!res.success) return;
+
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = res.users.map(u => {
+          const isExp = u.role !== 'admin' && new Date(u.expireDate) < new Date();
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3.5 font-bold text-slate-800">${escapeHtml(u.username)}</td>
+              <td class="p-3.5 font-mono text-slate-500">${escapeHtml(u.password)}</td>
+              <td class="p-3.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">
+                  ${escapeHtml(u.role)}
+                </span>
+              </td>
+              <td class="p-3.5">
+                <span class="${isExp ? 'text-rose-600 font-bold' : 'text-emerald-700 font-semibold'}">
+                  ${u.role === 'admin' ? 'Permanen' : escapeHtml(u.expireDate.replace('T', ' '))}
+                </span>
+              </td>
+              <td class="p-3.5 text-right space-x-1">
+                <button onclick="editUserForm('${escapeHtml(u.username)}', '${escapeHtml(u.password)}', '${escapeHtml(u.expireDate)}')"
+                  class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100">Edit</button>
+                ${u.username.toLowerCase() !== 'puguh' ? `
+                  <button onclick="deleteUser('${escapeHtml(u.username)}')"
+                    class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold hover:bg-rose-100">Hapus</button>
+                ` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function editUserForm(u, p, exp) {
+      document.getElementById('formUserUsername').value = u;
+      document.getElementById('formUserPassword').value = p;
+      if (exp) document.getElementById('formUserExpire').value = exp.slice(0, 16);
+    }
+
+    async function handleSaveUserSubmit(e) {
+      e.preventDefault();
+      const userData = {
+        username: document.getElementById('formUserUsername').value.trim(),
+        password: document.getElementById('formUserPassword').value.trim(),
+        expireDate: document.getElementById('formUserExpire').value
+      };
+
+      const btn = document.getElementById('btnSaveUser');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await callBackend({
+          action: 'saveUser',
+          username: currentUser,
+          password: currentPass,
+          userData: userData
+        });
+        showToast(res.message);
+        if (res.success) {
+          document.getElementById('formUserUsername').value = '';
+          document.getElementById('formUserPassword').value = '';
+          loadUsersList();
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Akses User';
+      }
+    }
+
+    async function deleteUser(targetUsername) {
+      if (!confirm(`Hapus akses untuk user "${targetUsername}"?`)) return;
+      try {
+        const res = await callBackend({
+          action: 'deleteUser',
+          username: currentUser,
+          password: currentPass,
+          targetUsername: targetUsername
+        });
+        showToast(res.message);
+        if (res.success) loadUsersList();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
 </body>
 </html>
