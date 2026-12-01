@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ritme — Kirim pesan WhatsApp massal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10231C;--ink2:#1B3A2E;--moss:#1E6B4A;--leaf:#2FBF71;--paper:#F2F5EF;--line:#DCE3DA;--mut:#5E7068;--amber:#E7A622;--red:#C8412F;--r:14px}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.55 'Figtree',system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque','Figtree',sans-serif;letter-spacing:-.02em}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{border:0;border-radius:10px;padding:.65em 1.1em;font-weight:600;cursor:pointer;background:var(--moss);color:#fff;display:inline-flex;gap:.5em;align-items:center;justify-content:center;transition:background .15s}
+.btn:hover{background:#18583c}.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.alt:hover{background:#eaf0e8}
+.btn.bad{background:var(--red)}.btn.sm{padding:.35em .7em;font-size:.82rem}.btn:disabled{opacity:.45;cursor:not-allowed}
+:is(.btn,input,textarea,select,nav button):focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:.65em .8em;background:#fff}
+label{display:block;font-weight:600;font-size:.85rem;margin-bottom:.3rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.25rem}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1 1 140px}.row>.btn{flex:0 0 auto}
+.mut{color:var(--mut);font-size:.88rem}
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:1.2fr 1fr}
+.hero{background:var(--ink);color:#e8f2ec;padding:clamp(1.5rem,5vw,4rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem}
+.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;font-weight:800;max-width:14em}
+.hero p{max-width:34em;color:#a9c2b4}
+.beat{display:flex;align-items:center;gap:.5rem;height:46px}
+.beat i{width:9px;border-radius:5px;background:var(--leaf);animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{height:8px;opacity:.4}50%{height:42px;opacity:1}}
+.brand{font-size:1.35rem;font-weight:800;color:#fff}
+.brand b{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--leaf);margin-right:.45em}
+.lbox{display:flex;align-items:center;justify-content:center;padding:2rem}
+.lbox .card{width:min(380px,100%);display:grid;gap:1rem}
+/* app */
+#app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#cfe0d6;padding:1.4rem 1rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.3rem}
+aside .brand{padding:.1rem .6rem 1.2rem}
+nav{display:flex;flex-direction:column;gap:.25rem}
+nav button{background:none;border:0;text-align:left;padding:.65em .8em;border-radius:10px;cursor:pointer;color:inherit;font-weight:500}
+nav button:hover{background:var(--ink2)}nav button.on{background:var(--moss);color:#fff}
+.who{margin-top:auto;padding:.8rem;background:var(--ink2);border-radius:12px;font-size:.85rem;display:grid;gap:.5rem}
+.who .btn{background:#0c1b15;color:#cfe0d6}
+main{padding:clamp(1rem,3vw,2.2rem);max-width:1100px;width:100%}
+main section{display:grid;gap:1rem}
+h2{font-size:1.7rem;line-height:1.15}
+.pill{display:inline-flex;align-items:center;gap:.4rem;padding:.25em .75em;border-radius:99px;background:#e3efe7;color:var(--moss);font-weight:600;font-size:.82rem}
+.pill.warn{background:#fbf0d3;color:#8a5f00}.pill.err{background:#f8dfda;color:var(--red)}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.tools input{flex:1 1 200px;width:auto}
+.tw{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:.6em .85em;text-align:left;border-bottom:1px solid #edf1eb;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:#f7faf5;font-weight:600;border-bottom:1px solid var(--line)}
+tr:hover td{background:#f9fbf8}
+.bar{height:10px;border-radius:6px;background:#e5ece4;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .3s}
+.log{font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#0c1b15;color:#bfe3cd;border-radius:12px;padding:.9rem;height:200px;overflow:auto;white-space:pre-wrap}
+.log .e{color:#ff9f90}
+.qr{width:240px;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:.7em 1.1em;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--red)}
+@media(max-width:860px){
+ .login{grid-template-columns:1fr}.hero{min-height:44vh}
+ #app{grid-template-columns:1fr}
+ aside{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:.4rem;z-index:5;border-top:1px solid var(--ink2)}
+ aside .brand,.who>div{display:none}.who{margin:0;padding:.2rem;background:none}
+ nav{flex-direction:row;flex:1;justify-content:space-around}nav button{padding:.6em .5em;text-align:center;font-size:.8rem}
+ main{padding-bottom:5.5rem}.split{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="hero">
+    <div class="brand"><b></b>Ritme</div>
+    <div>
+      <h1>Kirim pesan satu per satu, dengan jeda yang terasa manusiawi.</h1>
+      <p style="margin-top:1rem">Ambil kontak dari spreadsheet, sapa mereka dengan nama, lalu kirim lewat WhatsApp Anda sendiri dengan interval acak yang bisa diatur.</p>
+    </div>
+    <div class="beat" aria-hidden="true"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.9s"></i></div>
+  </div>
+  <div class="lbox"><div class="card">
+    <h2>Masuk</h2>
+    <div><label for="lu">Username</label><input id="lu" autocomplete="username"></div>
+    <div><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password"></div>
+    <button class="btn" id="lgo">Masuk</button>
+    <p class="mut">Akun dibuat admin dan punya masa aktif. Jika habis, hubungi admin.</p>
+  </div></div>
+</div>
+
+<div id="app" hidden>
+  <aside>
+    <div class="brand"><b></b>Ritme</div>
+    <nav>
+      <button data-v="vdata" class="on">Data</button>
+      <button data-v="vsend">Kirim</button>
+      <button data-v="vwa">WhatsApp</button>
+      <button data-v="vadmin" id="navAdmin" hidden>Admin</button>
+    </nav>
+    <div class="who"><div id="chip"></div><button class="btn sm" id="out">Keluar</button></div>
+  </aside>
+  <main>
+    <section id="vdata">
+      <h2>Data kontak</h2>
+      <div class="card">
+        <label for="url">Sumber data (sel importURL!A2)</label>
+        <div class="row"><input id="url" placeholder="Tempel URL spreadsheet / sumber impor"><button class="btn" id="saveUrl">Simpan</button></div>
+        <p class="mut" style="margin-top:.5rem">Hanya sel ini yang bisa diubah dari aplikasi. Setelah disimpan, muat ulang data.</p>
+      </div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Cari nama atau nomor…" aria-label="Cari">
+        <span class="pill" id="cnt">0 kontak</span>
+        <button class="btn alt sm" id="reload">Muat ulang</button>
+        <button class="btn sm" id="dx">Excel</button><button class="btn sm" id="dc">CSV</button><button class="btn sm" id="dp">PDF</button>
+      </div>
+      <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+      <p class="mut" id="note"></p>
+    </section>
+
+    <section id="vsend" hidden>
+      <h2>Kirim pesan massal</h2>
+      <div class="split">
+        <div class="card" style="display:grid;gap:.9rem">
+          <div><label for="msg">Isi pesan</label>
+            <textarea id="msg" rows="7">Halo {nama}, </textarea>
+            <p class="mut" style="margin-top:.3rem">{nama} diganti dengan isi kolom Name. Kosong → “Kak”.</p></div>
+          <div class="row">
+            <div><label for="dmin">Jeda minimum (detik)</label><input id="dmin" type="number" min="1" value="15"></div>
+            <div><label for="dmax">Jeda maksimum (detik)</label><input id="dmax" type="number" min="1" value="45"></div>
+          </div>
+          <p class="mut">Setiap pesan menunggu waktu acak di antara dua nilai ini. Jeda yang lebih panjang mengurangi risiko nomor dibatasi WhatsApp.</p>
+          <div class="row"><button class="btn" id="go">Mulai kirim</button><button class="btn alt" id="pause" disabled>Jeda</button><button class="btn bad" id="stop" disabled>Stop</button></div>
+        </div>
+        <div class="card" style="display:grid;gap:.8rem;align-content:start">
+          <div class="tools"><span class="pill" id="sendTo">0 tujuan</span><span class="pill" id="waPill2">WA: —</span></div>
+          <div class="bar"><i id="bar"></i></div>
+          <p id="prog" class="mut">Belum berjalan. Tujuan mengikuti data yang tampil di tab Data.</p>
+          <div class="log" id="log" role="log"></div>
+        </div>
+      </div>
+      <p class="mut">Biarkan tab ini terbuka selama pengiriman berjalan.</p>
+    </section>
+
+    <section id="vwa" hidden>
+      <h2>Akun WhatsApp pengirim</h2>
+      <div class="card" style="display:grid;gap:1rem">
+        <div class="tools"><span class="pill warn" id="waPill">Memeriksa…</span><span class="mut" id="waMe"></span></div>
+        <div class="row"><button class="btn" id="waGo">Hubungkan / tampilkan QR</button><button class="btn alt" id="waOut">Putuskan</button></div>
+        <div id="qrbox" hidden><img class="qr" id="qr" alt="Kode QR WhatsApp"><p class="mut" style="margin-top:.5rem">Buka WhatsApp di ponsel → Perangkat tertaut → Tautkan perangkat, lalu pindai kode ini.</p></div>
+      </div>
+    </section>
+
+    <section id="vadmin" hidden>
+      <h2>Admin</h2>
+      <div class="card">
+        <h3>Tambah pengguna</h3>
+        <div class="row" style="margin-top:.7rem">
+          <div><label for="nu">Username</label><input id="nu"></div>
+          <div><label for="np">Kata sandi</label><input id="np" type="text"></div>
+          <div><label for="nr">Peran</label><select id="nr"><option value="user">User</option><option value="admin">Admin</option></select></div>
+          <div><label for="na">Masa aktif</label><input id="na" type="number" min="1" value="30"></div>
+          <div><label for="nt">Satuan</label><select id="nt"><option>hari</option><option>minggu</option><option>bulan</option><option>tahun</option></select></div>
+          <button class="btn" id="addU">Tambah</button>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Username</th><th>Peran</th><th>Berlaku sampai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ub"></tbody></table></div>
+      <div class="card">
+        <h3>Gateway WhatsApp</h3>
+        <div class="row" style="margin-top:.7rem">
+          <div style="flex-grow:3"><label for="cu">URL gateway (WAHA)</label><input id="cu" placeholder="https://waha.domain-anda.com"></div>
+          <div><label for="cs">Sesi</label><input id="cs" placeholder="default"></div>
+          <div><label for="ck">API key</label><input id="ck" type="password" placeholder="(biarkan kosong = tetap)"></div>
+          <button class="btn" id="cfgSave">Simpan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbz1Vr8QRMZN9rY5RBF2dvtxA8taLyJiDtjsN35WJBzNUKRqiU9vomw-rWaFKnAv7Xajkg/exec'; // URL Web App Apps Script
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} }, del: k => { try { localStorage.removeItem(k) } catch (e) {} } };
+const fmt = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+let tok = store.get('tok'), me = null, DATA = { head: [], rows: [], pi: 0, ni: -1 }, view = [], poll = null;
+
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3800); }
+async function api(action, d = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: tok, ...d }) });
+  const j = await r.json();
+  if (!j.ok) { if (j.auth && tok) logout(j.error); throw new Error(j.error); }
+  return j;
+}
+async function busy(b, fn) { b.disabled = true; try { await fn() } catch (e) { toast(e.message, 1) } finally { b.disabled = false } }
+
+/* ---- auth ---- */
+$('#lgo').onclick = e => busy(e.currentTarget, async () => {
+  const r = await api('login', { username: $('#lu').value.trim(), password: $('#lp').value });
+  tok = r.token; store.set('tok', tok); enter(r);
+});
+$('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lgo').click(); };
+function enter(r) {
+  me = r; $('#login').hidden = true; $('#app').hidden = false;
+  $('#chip').innerHTML = `<b>${esc(r.username)}</b><br>aktif sampai ${fmt(r.expires)}`;
+  $('#navAdmin').hidden = r.role !== 'admin';
+  tab('vdata'); loadUrl(); loadData();
+}
+function logout(msg) {
+  tok = null; me = null; store.del('tok'); clearInterval(poll);
+  $('#app').hidden = true; $('#login').hidden = false; $('#lp').value = '';
+  if (msg) toast(msg, 1);
+}
+$('#out').onclick = () => logout();
+if (tok) api('me').then(enter).catch(() => logout());
+
+/* ---- tabs ---- */
+function tab(id) {
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === id));
+  clearInterval(poll);
+  if (id === 'vwa') { waRefresh(); poll = setInterval(waRefresh, 4000); }
+  if (id === 'vadmin') { loadUsers(); loadCfg(); }
+  if (id === 'vsend') { $('#sendTo').textContent = view.length + ' tujuan'; waBadge(); }
+}
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.dataset.v); };
+
+/* ---- data ---- */
+async function loadUrl() { try { $('#url').value = (await api('url_get')).value; } catch (e) { toast(e.message, 1); } }
+$('#saveUrl').onclick = e => busy(e.currentTarget, async () => { await api('url_set', { value: $('#url').value.trim() }); toast('Tersimpan. Memuat ulang data…'); await sleep(2500); await loadData(); });
+$('#reload').onclick = e => busy(e.currentTarget, loadData);
+async function loadData() { DATA = await api('data'); applyFilter(); }
+function applyFilter() {
+  const q = $('#q').value.trim().toLowerCase();
+  view = q ? DATA.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q))) : DATA.rows;
+  $('#th').innerHTML = '<tr>' + DATA.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
+  $('#tb').innerHTML = view.slice(0, 500).map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') || `<tr><td colspan="${DATA.head.length || 1}">Belum ada kontak dengan nomor HP.</td></tr>`;
+  $('#cnt').textContent = view.length + ' kontak';
+  $('#sendTo').textContent = view.length + ' tujuan';
+  $('#note').textContent = view.length > 500 ? 'Tabel menampilkan 500 baris pertama; unduhan dan pengiriman memakai semua data.' : 'Baris tanpa nomor HP disembunyikan.';
+  ['#dx', '#dc', '#dp'].forEach(i => $(i).disabled = !view.length);
+}
+$('#q').oninput = applyFilter;
+
+/* ---- unduh ---- */
+const stamp = () => new Date().toISOString().slice(0, 10);
+function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$('#dx').onclick = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([DATA.head, ...view]), 'Hasil Pencarian'); XLSX.writeFile(wb, `hasil-pencarian-${stamp()}.xlsx`); };
+$('#dc').onclick = () => { const q = v => '"' + String(v).replace(/"/g, '""') + '"'; dl(new Blob(['\ufeff' + [DATA.head, ...view].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `hasil-pencarian-${stamp()}.csv`); };
+$('#dp').onclick = () => { const d = new jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }); d.setFontSize(12); d.text('Hasil Pencarian', 30, 30); d.autoTable({ head: [DATA.head], body: view, startY: 42, styles: { fontSize: 7, cellPadding: 3 }, headStyles: { fillColor: [30, 107, 74] } }); d.save(`hasil-pencarian-${stamp()}.pdf`); };
+
+/* ---- WhatsApp ---- */
+const ST = { WORKING: ['Terhubung', ''], SCAN_QR_CODE: ['Menunggu scan QR', 'warn'], STARTING: ['Memulai…', 'warn'], STOPPED: ['Belum terhubung', 'err'], FAILED: ['Gagal', 'err'], ERROR: ['Gateway bermasalah', 'err'] };
+let waState = '';
+function waBadge() { const [t, c] = ST[waState] || ['—', 'warn']; const p = $('#waPill2'); p.textContent = 'WA: ' + t; p.className = 'pill ' + c; }
+async function waRefresh() {
+  try {
+    const s = await api('wa_status'); waState = s.status;
+    const [t, c] = ST[s.status] || [s.status, 'warn'];
+    $('#waPill').textContent = t; $('#waPill').className = 'pill ' + c; $('#waMe').textContent = s.me ? 'Pengirim: ' + s.me : '';
+    if (s.status === 'SCAN_QR_CODE') { $('#qr').src = (await api('wa_qr')).img; $('#qrbox').hidden = false; } else $('#qrbox').hidden = true;
+  } catch (e) { waState = 'ERROR'; $('#waPill').textContent = 'Gateway bermasalah'; $('#waPill').className = 'pill err'; $('#waMe').textContent = e.message; }
+  waBadge();
+}
+$('#waGo').onclick = e => busy(e.currentTarget, async () => { await api('wa_start'); await sleep(1500); await waRefresh(); });
+$('#waOut').onclick = e => busy(e.currentTarget, async () => { if (confirm('Putuskan WhatsApp pengirim?')) { await api('wa_logout'); await waRefresh(); } });
+
+/* ---- kirim massal ---- */
+const run = { on: false, stop: false, paused: false };
+const log = (t, bad) => { const l = $('#log'); l.insertAdjacentHTML('beforeend', `<div${bad ? ' class="e"' : ''}>${esc(t)}</div>`); l.scrollTop = l.scrollHeight; };
+async function wait(sec, i, n) {
+  for (let s = sec; s > 0 && !run.stop; s--) { $('#prog').textContent = `${i}/${n} terkirim — pesan berikutnya ${s} dtk lagi`; await sleep(1000); while (run.paused && !run.stop) await sleep(300); }
+}
+$('#pause').onclick = () => { run.paused = !run.paused; $('#pause').textContent = run.paused ? 'Lanjut' : 'Jeda'; };
+$('#stop').onclick = () => { run.stop = true; };
+$('#go').onclick = async () => {
+  const text = $('#msg').value.trim(), mn = +$('#dmin').value, mx = +$('#dmax').value;
+  if (!text) return toast('Tulis isi pesan dulu', 1);
+  if (!(mn >= 1 && mx >= mn)) return toast('Jeda minimum harus ≥ 1 dan tidak lebih besar dari maksimum', 1);
+  const seen = new Set(), list = view.filter(r => { const k = String(r[DATA.pi]).replace(/\D/g, '').replace(/^0/, '62'); if (seen.has(k)) return false; seen.add(k); return true; });
+  if (!list.length) return toast('Tidak ada tujuan', 1);
+  $('#go').disabled = true;
+  try { await waRefresh(); if (waState !== 'WORKING') throw new Error('WhatsApp pengirim belum terhubung. Buka tab WhatsApp.'); } catch (e) { $('#go').disabled = false; return toast(e.message, 1); }
+  if (!confirm(`Kirim pesan ke ${list.length} nomor unik dengan jeda ${mn}–${mx} detik?`)) { $('#go').disabled = false; return; }
+  Object.assign(run, { on: true, stop: false, paused: false }); $('#pause').disabled = $('#stop').disabled = false; $('#log').innerHTML = '';
+  let ok = 0, fail = 0;
+  for (let i = 0; i < list.length && !run.stop; i++) {
+    const r = list[i], nama = (DATA.ni >= 0 ? String(r[DATA.ni]).trim() : '') || 'Kak', ph = r[DATA.pi];
+    try { await api('wa_send', { phone: ph, text: text.replace(/\{nama\}/gi, nama) }); ok++; log(`✓ ${nama} (${ph})`); }
+    catch (e) { fail++; log(`✗ ${nama} (${ph}): ${e.message}`, 1); if (!tok) break; }
+    $('#bar').style.width = ((i + 1) / list.length * 100) + '%';
+    if (i < list.length - 1) await wait(Math.round(mn + Math.random() * (mx - mn)), i + 1, list.length);
+  }
+  $('#prog').textContent = `${run.stop ? 'Dihentikan' : 'Selesai'}: ${ok} berhasil, ${fail} gagal.`;
+  run.on = false; $('#go').disabled = false; $('#pause').disabled = $('#stop').disabled = true; $('#pause').textContent = 'Jeda';
+};
+
+/* ---- admin ---- */
+async function loadUsers() {
+  const { users } = await api('user_list');
+  $('#ub').innerHTML = users.map(u => { const exp = new Date(u.expires) < new Date(); return `<tr><td>${esc(u.username)}</td><td>${u.role}</td><td>${fmt(u.expires)}</td><td><span class="pill ${exp || !u.active ? 'err' : ''}">${exp ? 'Kedaluwarsa' : u.active ? 'Aktif' : 'Nonaktif'}</span></td>
+  <td><button class="btn alt sm" data-a="ext" data-u="${esc(u.username)}">Perpanjang</button> <button class="btn alt sm" data-a="act" data-v="${!u.active}" data-u="${esc(u.username)}">${u.active ? 'Nonaktifkan' : 'Aktifkan'}</button> <button class="btn alt sm" data-a="pw" data-u="${esc(u.username)}">Sandi</button> <button class="btn bad sm" data-a="del" data-u="${esc(u.username)}">Hapus</button></td></tr>`; }).join('');
+}
+$('#ub').onclick = e => { const b = e.target.closest('button'); if (!b) return; busy(b, async () => {
+  const u = b.dataset.u, a = b.dataset.a;
+  if (a === 'ext') { const m = (prompt('Tambah masa aktif (contoh: 7 hari, 2 minggu, 3 bulan, 1 tahun)') || '').match(/(\d+)\s*(hari|minggu|bulan|tahun)/i); if (!m) return; await api('user_extend', { username: u, amount: +m[1], unit: m[2].toLowerCase() }); }
+  if (a === 'act') await api('user_active', { username: u, active: b.dataset.v === 'true' });
+  if (a === 'pw') { const p = prompt('Kata sandi baru untuk ' + u + ' (min. 6 karakter)'); if (!p) return; await api('user_pass', { username: u, password: p }); toast('Kata sandi diganti'); }
+  if (a === 'del') { if (!confirm('Hapus ' + u + '?')) return; await api('user_delete', { username: u }); }
+  await loadUsers();
+}); };
+$('#addU').onclick = e => busy(e.currentTarget, async () => { await api('user_add', { username: $('#nu').value, password: $('#np').value, role: $('#nr').value, amount: +$('#na').value, unit: $('#nt').value }); $('#nu').value = $('#np').value = ''; toast('Pengguna ditambahkan'); await loadUsers(); });
+async function loadCfg() { const c = await api('cfg_get'); $('#cu').value = c.url; $('#cs').value = c.session; $('#ck').placeholder = c.hasKey ? '(tersimpan — kosongkan untuk tetap)' : 'API key'; }
+$('#cfgSave').onclick = e => busy(e.currentTarget, async () => { await api('cfg_set', { url: $('#cu').value, session: $('#cs').value, key: $('#ck').value }); $('#ck').value = ''; toast('Pengaturan gateway tersimpan'); });
+</script>
+</body>
+</html>
