@@ -64,7 +64,7 @@ th{position:sticky;top:0;background:#eef1fc;color:var(--mut)}
 <div id="modal" class="hide"><div class="glass"><b>Pilih Nomor Tujuan</b><input id="ms" placeholder="Cari nama / nomor"><div id="mlist"></div><button class="btn s" onclick="$('#modal').classList.add('hide')">Tutup</button></div></div>
 <script>
 // === GANTI dengan URL Web App Apps Script Anda ===
-const API='https://script.google.com/macros/s/AKfycbxtEdnhk5azDgoF6Ow6C6Y7lPY8GMusVDxakSRxKIUP_D70V0QBs1eBk8NcUrHu-1yS/exec';
+const API='https://script.google.com/macros/s/AKfycbyjArirRf3tQpdNGiT9gXZoUwjivbvN1tf14e5TCeopdUqp7O8ox7fH7sv4Li3d2MxQ/exec';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=JSON.parse(localStorage.jf||'null'),R=[],A=[],target=null,curApp=null,cur='home';
