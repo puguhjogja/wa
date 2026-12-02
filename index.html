@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>JOGJA-FREEDOM</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -64,13 +65,13 @@ th{position:sticky;top:0;background:#eef1fc;color:var(--mut)}
 <div id="modal" class="hide"><div class="glass"><b>Pilih Nomor Tujuan</b><input id="ms" placeholder="Cari nama / nomor"><div id="mlist"></div><button class="btn s" onclick="$('#modal').classList.add('hide')">Tutup</button></div></div>
 <script>
 // === GANTI dengan URL Web App Apps Script Anda ===
-const API='https://script.google.com/macros/s/AKfycbyjArirRf3tQpdNGiT9gXZoUwjivbvN1tf14e5TCeopdUqp7O8ox7fH7sv4Li3d2MxQ/exec';
+const API='https://script.google.com/macros/s/AKfycbwq2YLQS9SnZFERK2AyWgw_H_MLKN1mEZDac9HN_H60KVOf_J0pXrnMitlaweVxwKZU/exec';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=JSON.parse(localStorage.jf||'null'),R=[],A=[],target=null,curApp=null,cur='home';
 const NAV=[['home','🏠','Dashboard'],['send','💬','Kirim'],['data','🗂️','Data'],['apps','📱','Apps',1],['users','👥','User',1],['log','🧾','Log',1],['backup','💾','Backup',1]];
 function toast(m){const t=document.createElement('div');t.id='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2500)}
-async function api(a,d={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:S&&S.token,...d})});const j=await r.json();if(j.auth===false)logout();if(!j.ok)throw new Error(j.error||'Gagal');return j}
+async function api(a,d={}){if(API.indexOf('PASTE_')===0)throw new Error('API belum diisi: ganti konstanta API di index.html dengan URL Web App Apps Script');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:S&&S.token,...d})});const j=await r.json();if(j.auth===false)logout();if(!j.ok)throw new Error(j.error||'Gagal');return j}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{S=await api('login',{u:$('#lu').value,p:$('#lp').value});localStorage.jf=JSON.stringify(S);boot()}catch(x){$('#le').textContent=x.message}};
 function logout(){S=null;localStorage.removeItem('jf');$('#app').classList.add('hide');$('#login').classList.remove('hide')}
 function boot(){if(!S)return;$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=S.user+(S.role==='admin'?' (admin)':'');$('#exp').textContent=S.exp?'· akses s/d '+S.exp:'';
@@ -92,7 +93,7 @@ async send(){if(!R.length)R=(await api('results')).rows;A=(await api('apps')).ro
  <textarea id="msg" rows="5" placeholder="Tulis isi pesan…"></textarea><button class="btn g" onclick="sendWA()">Kirim ke WhatsApp</button></div>
  <div class="glass card"><h3>Pratinjau Pesan</h3><div class="bubble" id="bb"></div></div></div>`;
  const upd=()=>{$('#tn').textContent=target?`${target.name} (+${target.phone})`:'Belum dipilih';$('#bb').textContent=compose();
-  if(curApp){$('#pi').src=curApp.img||'';$('#pi').classList.toggle('hide',!curApp.img);$('#pl').innerHTML=curApp.link?`<a href="${esc(curApp.link)}" target="_blank" rel="noopener">🔗 Link demo</a>`:''}else{$('#pi').classList.add('hide');$('#pl').innerHTML=''}
+  if(curApp){if(curApp.img)$('#pi').src=curApp.img;else $('#pi').removeAttribute('src');$('#pi').classList.toggle('hide',!curApp.img);$('#pl').innerHTML=curApp.link?`<a href="${esc(curApp.link)}" target="_blank" rel="noopener">🔗 Link demo</a>`:''}else{$('#pi').classList.add('hide');$('#pl').innerHTML=''}
   document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',curApp&&A[c.dataset.i].name===curApp.name))};
  window.upd=upd;$('#msg').oninput=upd;document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{curApp=A[c.dataset.i];upd()});upd()},
 async data(){const v=(await api('data')).value;
@@ -103,10 +104,10 @@ async apps(){const r=(await api('apps')).rows;
  <div class="glass card">${table(['NamaApps','Gambar','Link',''],r.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.img)}</td><td>${esc(x.link)}</td><td><button class="btn s sm" data-e='${esc(JSON.stringify(x))}'>Edit</button> <button class="btn d sm" data-x="${esc(x.name)}">Hapus</button></td></tr>`).join(''))}</div></div>`;
  crud('apps',{name:'#an',img:'#ai',link:'#al'},'as','apps_save','apps_delete',x=>({name:x}))},
 async users(){const r=(await api('users')).rows;
- $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>User Akses</h3><input id="uu" placeholder="Username"><input id="up" placeholder="Password (kosongkan jika tidak diubah)"><div class="bar"><input id="ua" type="number" min="1" placeholder="Durasi" style="flex:1"><select id="ut" style="flex:1"><option value="hari">Hari</option><option value="bulan">Bulan</option><option value="tahun">Tahun</option></select></div><input id="ap" placeholder="Apps diizinkan (pisah koma, kosong = semua)"><div class="bar"><button class="btn" id="us">Simpan</button><button class="btn s" onclick="go('users')">Baru</button></div></div>
+ $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>User Akses</h3><input id="uu" placeholder="Username"><input id="up" placeholder="Password (kosongkan jika tidak diubah)"><div class="bar"><input id="ua" type="number" min="1" placeholder="Durasi" style="flex:1"><select id="ut" style="flex:1"><option value="hari">Hari</option><option value="bulan">Bulan</option><option value="tahun">Tahun</option></select></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uc" checked style="width:auto"> Akun aktif</label><input id="ap" placeholder="Apps diizinkan (pisah koma, kosong = semua)"><div class="bar"><button class="btn" id="us">Simpan</button><button class="btn s" onclick="go('users')">Baru</button></div></div>
  <div class="glass card">${table(['User','Expire','Apps',''],r.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.exp}</td><td>${esc(x.apps||'semua')}</td><td><button class="btn s sm" data-e='${esc(JSON.stringify(x))}'>Edit</button> <button class="btn d sm" data-x="${esc(x.u)}">Hapus</button></td></tr>`).join(''))}</div></div>`;
- $('#us').onclick=async()=>{try{await api('users_save',{u:$('#uu').value.trim(),pass:$('#up').value,amount:$('#ua').value,unit:$('#ut').value,apps:$('#ap').value});toast('Tersimpan');go('users')}catch(e){toast(e.message)}};
- document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);$('#uu').value=x.u;$('#ap').value=x.apps||'';scrollTo(0,0)});
+ $('#us').onclick=async()=>{try{await api('users_save',{u:$('#uu').value.trim(),pass:$('#up').value,amount:$('#ua').value,unit:$('#ut').value,apps:$('#ap').value,active:$('#uc').checked});toast('Tersimpan');go('users')}catch(e){toast(e.message)}};
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);$('#uu').value=x.u;$('#ap').value=x.apps||'';$('#uc').checked=x.active!==false;scrollTo(0,0)});
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus user?')){await api('users_delete',{u:b.dataset.x});go('users')}})},
 async log(){const r=(await api('log_list')).rows;$('#view').innerHTML=`<div class="glass card"><h3>Log Login & Aktivitas</h3>${table(['Waktu','User','Event'],r.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join(''))}</div>`},
 async backup(){$('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Backup</h3><small>Data, Apps, Users & Log → file JSON</small><button class="btn" id="bk">Unduh Backup</button></div><div class="glass card form"><h3>Restore</h3><small>Menimpa seluruh data dengan isi file backup.</small><input type="file" id="rf" accept=".json"><button class="btn d" id="rs">Restore</button></div></div>`;
