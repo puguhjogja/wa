@@ -1,283 +1,129 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JOGJA-FREEDOM</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
-:root{--ink:#1b2150;--mut:#6a7196;--pri:#4f46e5;--pri2:#2f80ed;--ok:#16a34a;--bad:#dc2626;--glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.8)}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(135deg,#dbe7f7,#c9d3f5 45%,#b9b4ee);background-attachment:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button,input,select,textarea{font:inherit;color:inherit}
-.glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(60,70,160,.14)}
-.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;transition:transform .15s}
-.btn:active{transform:scale(.97)}.btn.sec{background:rgba(255,255,255,.8);color:var(--ink);border:1px solid #d6dcf5}
-.btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}.btn.bad{background:var(--bad)}.btn.sm{padding:6px 10px;font-size:.8rem;border-radius:9px}
-:focus-visible{outline:3px solid #7c8cff;outline-offset:2px}
-input,select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid #d3d9f3;background:rgba(255,255,255,.85)}
-label{display:block;font-size:.8rem;font-weight:700;margin:12px 0 5px;color:var(--mut)}
+:root{--ink:#1d2350;--mut:#6b73a0;--pri:#4457e8;--pri2:#8a5cf0;--ok:#16a34a;--bad:#e11d48;--glass:rgba(255,255,255,.62)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(1000px 600px at 10% 0,#c7d7f5,transparent),radial-gradient(900px 600px at 100% 100%,#d9c9f7,transparent),#e8edf7}
+.glass{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.75);border-radius:20px;box-shadow:0 10px 30px rgba(68,87,232,.12)}
 .hide{display:none!important}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;letter-spacing:.5px}
-.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--pri2),#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:800}
-/* login */
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid #cfd6f0;background:rgba(255,255,255,.85);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(68,87,232,.15)}
+.btn{border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 6px 16px rgba(68,87,232,.28)}
+.btn.s{background:#fff;color:var(--pri);box-shadow:none;border:1px solid #cfd6f0}.btn.g{background:linear-gradient(135deg,#22c55e,#15803d)}.btn.d{background:var(--bad)}.btn.sm{padding:6px 11px;font-size:.85rem}
+.btn:active{transform:scale(.97)}
 #login{min-height:100vh;display:grid;place-items:center;padding:20px}
-#login .glass{width:min(420px,100%);padding:30px}
-#login h1{margin:14px 0 4px;font-size:1.6rem}#login p{margin:0 0 8px;color:var(--mut)}
-.err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:10px}
-/* app */
-#app{display:grid;grid-template-columns:230px 1fr;gap:18px;padding:18px;max-width:1400px;margin:auto;min-height:100vh}
-aside{padding:20px;display:flex;flex-direction:column;gap:6px;position:sticky;top:18px;height:calc(100vh - 36px)}
-aside nav{display:flex;flex-direction:column;gap:4px;margin-top:20px}
-.nav{background:none;border:0;text-align:left;padding:11px 14px;border-radius:12px;font-weight:600;cursor:pointer;color:var(--mut)}
-.nav.on{background:rgba(255,255,255,.95);color:var(--pri);box-shadow:0 4px 12px rgba(70,80,180,.12)}
-.who{margin-top:auto;font-size:.8rem;color:var(--mut)}
-main{min-width:0;display:flex;flex-direction:column;gap:18px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;gap:10px;flex-wrap:wrap}
-.top h2{margin:0;font-size:1.25rem}.top small{color:var(--mut)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
-.stat{padding:16px 18px}.stat small{color:var(--mut);font-weight:600}.stat b{display:block;font-size:1.9rem;margin-top:4px}
-.card{padding:20px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.bar input{flex:1;min-width:180px}
-.tw{overflow:auto;max-height:55vh;border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:.9rem;background:rgba(255,255,255,.6)}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e3e7fa;white-space:nowrap}
-th{position:sticky;top:0;background:#eef0ff;font-size:.78rem;color:var(--mut)}
-.tag{padding:3px 9px;border-radius:99px;font-size:.75rem;font-weight:700;background:#dcfce7;color:#166534}.tag.x{background:#fee2e2;color:#991b1b}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.row{display:flex;gap:8px}.row>*{flex:1}.row .btn{flex:0 0 auto}
-.pv{background:#e7ffd9;border-radius:14px 14px 14px 4px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:.92rem;border:1px solid #c6ecb0;min-height:90px}
-.pv img{max-width:100%;border-radius:10px;display:block;margin-bottom:8px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:9;font-size:.9rem;max-width:90vw}
-.load{position:fixed;inset:0;background:rgba(255,255,255,.5);display:grid;place-items:center;z-index:8;font-weight:800}
-@media(max-width:860px){
- #app{grid-template-columns:1fr;padding:10px;gap:10px}
- aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px;gap:8px}
- aside nav{flex-direction:row;margin:0;overflow:auto;flex:1 1 100%;order:3}
- .who{margin:0 0 0 auto;order:2}.nav{white-space:nowrap;padding:9px 12px}
- .grid2{grid-template-columns:1fr}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-
-<section id="login">
-  <form class="glass" id="lf">
-    <div class="brand"><div class="logo">JF</div>JOGJA-FREEDOM</div>
-    <h1>Masuk ke aplikasi</h1>
-    <p>Gunakan akun dari admin.</p>
-    <label for="lu">Username</label><input id="lu" autocomplete="username" required>
-    <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
-    <button class="btn" style="width:100%;margin-top:18px">Masuk</button>
-    <div class="err" id="le"></div>
-  </form>
-</section>
-
+#login .glass{width:100%;max-width:400px;padding:32px;display:grid;gap:14px}
+.logo{font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#app{display:grid;grid-template-columns:230px 1fr;gap:18px;padding:18px;min-height:100vh}
+#side{padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:18px;height:calc(100vh - 36px)}
+#side a{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--mut);font-weight:600}
+#side a.on{background:#fff;color:var(--pri);box-shadow:0 4px 12px rgba(68,87,232,.12)}
+main{min-width:0;display:grid;gap:16px;align-content:start}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:10px;flex-wrap:wrap}
+.card{padding:18px}.card h3{margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{padding:16px}.stat small{color:var(--mut)}.stat b{display:block;font-size:1.7rem;margin-top:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar input{flex:1;min-width:160px}
+.tw{overflow:auto;max-height:55vh;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e3e8f8;white-space:nowrap}
+th{position:sticky;top:0;background:#eef1fc;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form{display:grid;gap:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 14px;border-radius:99px;border:1px solid #cfd6f0;background:#fff;cursor:pointer;font-weight:600}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.prev{width:100%;max-height:220px;object-fit:cover;border-radius:14px;background:#e3e8f8}
+.bubble{background:#dcf8c6;padding:12px 14px;border-radius:14px 14px 4px 14px;white-space:pre-wrap;word-break:break-word}
+#modal{position:fixed;inset:0;background:rgba(20,24,60,.4);display:grid;place-items:center;padding:16px;z-index:9}
+#modal .glass{background:#fff;width:100%;max-width:440px;padding:18px;display:grid;gap:10px}
+#mlist{max-height:50vh;overflow:auto;display:grid;gap:6px}
+#mlist div{padding:10px 12px;border-radius:10px;cursor:pointer;background:#f3f5ff}#mlist div:hover{background:#e0e6ff}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:99}
+@media(max-width:820px){
+ #app{grid-template-columns:1fr;padding:10px 10px 80px}
+ #side{position:fixed;top:auto;bottom:8px;left:8px;right:8px;height:auto;flex-direction:row;overflow:auto;padding:8px;z-index:5;gap:2px}
+ #side .logo{display:none}#side a{flex-direction:column;gap:2px;font-size:.7rem;padding:8px 10px}
+ .grid2{grid-template-columns:1fr}}
+</style></head><body>
+<section id="login"><form class="glass" id="lf">
+ <div class="logo">JOGJA-FREEDOM</div><small style="color:var(--mut)">Masuk untuk melanjutkan</small>
+ <input id="lu" placeholder="Username" autocomplete="username" required>
+ <input id="lp" type="password" placeholder="Password" autocomplete="current-password" required>
+ <button class="btn">Masuk</button><small id="le" style="color:var(--bad)"></small>
+</form></section>
 <div id="app" class="hide">
-  <aside class="glass">
-    <div class="brand"><div class="logo">JF</div>JOGJA</div>
-    <nav>
-      <button class="nav on" data-v="vDash">Dashboard</button>
-      <button class="nav" data-v="vMsg">Kirim Pesan</button>
-      <button class="nav adm" data-v="vAdm">Admin</button>
-    </nav>
-    <div class="who"><span id="who"></span><br><button class="btn sec sm" id="out" style="margin-top:6px">Keluar</button></div>
-  </aside>
-  <main>
-    <header class="glass top"><div><h2 id="hi">Selamat datang</h2><small id="exp"></small></div>
-      <button class="btn sec" id="refresh">Muat ulang data</button></header>
-
-    <!-- Dashboard -->
-    <section id="vDash" class="view" style="display:flex;flex-direction:column;gap:18px">
-      <div class="stats">
-        <div class="glass stat"><small>Nomor WhatsApp valid</small><b id="sN">0</b></div>
-        <div class="glass stat"><small>Hasil pencarian</small><b id="sF">0</b></div>
-        <div class="glass stat"><small>Nomor terpilih</small><b id="sS" style="font-size:1.1rem;margin-top:12px">-</b></div>
-      </div>
-      <div class="glass card">
-        <label for="a2" style="margin-top:0">Data!A2 (satu-satunya cell yang bisa diubah aplikasi)</label>
-        <div class="row"><input id="a2" placeholder="Isi cell A2"><button class="btn" id="a2s">Simpan A2</button></div>
-      </div>
-      <div class="glass card">
-        <div class="bar">
-          <input id="q" placeholder="Cari nama atau nomor" aria-label="Cari">
-          <button class="btn sec" data-dl="xlsx">Excel</button>
-          <button class="btn sec" data-dl="csv">CSV</button>
-          <button class="btn sec" data-dl="pdf">PDF</button>
-          <button class="btn wa" id="rep">Kirim laporan ke WhatsApp</button>
-        </div>
-        <div class="tw"><table><thead><tr><th>No</th><th>Name</th><th>Phone_Number</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-      </div>
-    </section>
-
-    <!-- Kirim pesan -->
-    <section id="vMsg" class="view hide">
-      <div class="grid2">
-        <div class="glass card">
-          <label for="sel">Nomor tujuan (geser untuk memilih)</label>
-          <div class="row"><button class="btn sec" id="pv" aria-label="Sebelumnya">‹</button>
-            <select id="sel" size="6" style="flex:1;min-width:0"></select>
-            <button class="btn sec" id="nx" aria-label="Berikutnya">›</button></div>
-          <label for="gr">Sapaan</label><input id="gr" value="Halo">
-          <label for="tx">Isi pesan</label><textarea id="tx" rows="5" placeholder="Tulis isi pesan di sini"></textarea>
-          <label for="im">Link gambar</label><input id="im" type="url" placeholder="https://contoh.com/gambar.jpg">
-          <label for="lk">Link tujuan</label><input id="lk" type="url" placeholder="https://contoh.com">
-        </div>
-        <div class="glass card">
-          <label>Pratinjau pesan</label>
-          <div class="pv" id="pvw"></div>
-          <button class="btn wa" id="send" style="width:100%;margin-top:14px">Kirim lewat WhatsApp</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Admin -->
-    <section id="vAdm" class="view hide">
-      <div class="glass card">
-        <div class="tabs"><button class="btn sm" data-a="aU">User akses</button>
-          <button class="btn sm sec" data-a="aL">Log login</button><button class="btn sm sec" data-a="aB">Backup &amp; restore</button></div>
-
-        <div id="aU" class="ap">
-          <div class="row" style="flex-wrap:wrap"><input id="un" placeholder="Username"><input id="up" placeholder="Password">
-            <input id="ud" type="number" min="1" value="30" style="max-width:90px" aria-label="Lama"><select id="uu" style="max-width:120px" aria-label="Satuan"><option value="d">Hari</option><option value="w">Minggu</option><option value="m">Bulan</option><option value="y">Tahun</option></select>
-            <button class="btn" id="us">Simpan</button></div>
-          <div class="tw" style="margin-top:12px"><table><thead><tr><th>Username</th><th>Password</th><th>Berlaku sampai</th><th>Status</th><th></th></tr></thead><tbody id="ut"></tbody></table></div>
-        </div>
-
-        <div id="aL" class="ap hide"><div class="tw"><table><thead><tr><th>Waktu</th><th>Username</th><th>Role</th><th>Status</th></tr></thead><tbody id="lt"></tbody></table></div></div>
-
-        <div id="aB" class="ap hide">
-          <p style="color:var(--mut)">Backup berisi isi Data!A2, sheet Users, dan LoginLog dalam satu file JSON.</p>
-          <div class="row" style="flex-wrap:wrap"><button class="btn" id="bk">Unduh backup</button>
-            <input type="file" id="rf" accept=".json" style="flex:1;min-width:200px"><button class="btn bad" id="rs">Restore</button></div>
-        </div>
-      </div>
-    </section>
-  </main>
+ <nav id="side" class="glass"></nav>
+ <main><header class="top glass"><div><small style="color:var(--mut)">Selamat datang,</small><div><b id="who"></b> <small id="exp" style="color:var(--mut)"></small></div></div><button class="btn s sm" onclick="logout()">Keluar</button></header>
+ <div id="view"></div></main>
 </div>
-
+<div id="modal" class="hide"><div class="glass"><b>Pilih Nomor Tujuan</b><input id="ms" placeholder="Cari nama / nomor"><div id="mlist"></div><button class="btn s" onclick="$('#modal').classList.add('hide')">Tutup</button></div></div>
 <script>
-/* === GANTI dengan URL Web App Apps Script Anda === */
-const API = 'https://script.google.com/macros/s/AKfycbznYQ7haqVOv_Y2eAVHJoqaadHFwyUfVTxNcfZ1mgUUfMtTNSieDZvjZ3smfXbRoNEh/exec';
-
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-let S = JSON.parse(sessionStorage.getItem('jf') || 'null'), ROWS = [], VIEW = [];
-
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt = p => '+' + p.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, '$1 $2-$3-$4');
-const fd = d => d ? new Date(d).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) : '-';
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
-
-async function api(action, data = {}) {
-  const l = document.createElement('div'); l.className = 'load'; l.textContent = 'Memuat...'; document.body.appendChild(l);
-  try {
-    const r = await fetch(API, {method:'POST', body: JSON.stringify({action, token: S && S.token, ...data})});
-    const j = await r.json();
-    if (!j.ok) { if (/Sesi berakhir/.test(j.error)) logout(); throw new Error(j.error); }
-    return j;
-  } catch (e) { toast(e.message || 'Gagal terhubung ke server'); throw e; }
-  finally { l.remove(); }
-}
-
-/* ---- Login ---- */
-$('#lf').onsubmit = async e => {
-  e.preventDefault(); $('#le').textContent = '';
-  try {
-    const j = await api('login', {username: $('#lu').value, password: $('#lp').value});
-    S = j; sessionStorage.setItem('jf', JSON.stringify(j)); start();
-  } catch (er) { $('#le').textContent = er.message; }
-};
-function logout(){ sessionStorage.removeItem('jf'); S = null; $('#app').classList.add('hide'); $('#login').classList.remove('hide'); }
-$('#out').onclick = logout;
-
-function start() {
-  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
-  $('#who').textContent = S.username + ' (' + S.role + ')';
-  $('#hi').textContent = 'Selamat datang, ' + S.username;
-  $('#exp').textContent = S.expire ? 'Akses berlaku sampai ' + fd(S.expire) : 'Akses penuh sebagai admin';
-  $$('.adm').forEach(b => b.classList.toggle('hide', S.role !== 'admin'));
-  show('vDash'); load();
-}
-
-/* ---- Navigasi ---- */
-function show(id){ $$('.view').forEach(v => v.classList.add('hide')); const v=$('#'+id); v.classList.remove('hide'); v.style.display = id==='vDash' ? 'flex':''; $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.v === id)); if(id==='vAdm') adm('aU'); }
-$$('.nav').forEach(n => n.onclick = () => show(n.dataset.v));
-$('#refresh').onclick = load;
-
-/* ---- Data (dari sheet "Hasil Pencarian") ---- */
-async function load(){ const j = await api('list'); ROWS = j.rows; render(); fillSel(); const a = await api('a2get'); $('#a2').value = a.value; }
-$('#a2s').onclick = async () => { await api('a2set', {value: $('#a2').value}); toast('Data!A2 tersimpan'); setTimeout(load, 1500); };
-function render(){
-  const q = $('#q').value.toLowerCase();
-  VIEW = ROWS.filter(r => r.name.toLowerCase().includes(q) || r.phone.includes(q.replace(/\D/g,'') || '\u0000') || (!q));
-  $('#tb').innerHTML = VIEW.map((r,i) => `<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${fmt(r.phone)}</td><td><button class="btn sm wa" data-p="${r.phone}">Pesan</button></td></tr>`).join('') || '<tr><td colspan="4">Belum ada nomor HP yang valid untuk WhatsApp.</td></tr>';
-  $('#sN').textContent = ROWS.length; $('#sF').textContent = VIEW.length;
-}
-$('#q').oninput = render;
-$('#tb').onclick = e => { const p = e.target.dataset.p; if(!p) return; show('vMsg'); $('#sel').value = p; upd(); };
-
-/* ---- Unduh ---- */
-const tbl = () => [['No','Name','Phone_Number'], ...VIEW.map((r,i) => [i+1, r.name, r.phone])];
-function save(blob, n){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=n; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
-$$('[data-dl]').forEach(b => b.onclick = () => {
-  if(!VIEW.length) return toast('Tidak ada data untuk diunduh.');
-  const t = b.dataset.dl, rows = tbl();
-  if (t === 'xlsx') { const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols']=[{wch:6},{wch:30},{wch:18}]; XLSX.utils.book_append_sheet(wb, ws, 'Data'); XLSX.writeFile(wb, 'jogja-freedom.xlsx'); }
-  if (t === 'csv') save(new Blob(['\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n')], {type:'text/csv'}), 'jogja-freedom.csv');
-  if (t === 'pdf') { const d = new jspdf.jsPDF(); d.setFontSize(14); d.text('Laporan JOGJA-FREEDOM', 14, 15); d.setFontSize(9); d.text(new Date().toLocaleString('id-ID') + ' | Total ' + VIEW.length + ' nomor', 14, 21); d.autoTable({head:[rows[0]], body:rows.slice(1), startY:26, headStyles:{fillColor:[79,70,229]}}); d.save('jogja-freedom.pdf'); }
-});
-$('#rep').onclick = () => {
-  if(!VIEW.length) return toast('Tidak ada data.');
-  const top = VIEW.slice(0,15).map((r,i) => `${i+1}. ${r.name} - ${r.phone}`).join('\n');
-  const m = `*Laporan JOGJA-FREEDOM*\n${new Date().toLocaleString('id-ID')}\nTotal nomor WhatsApp valid: ${VIEW.length}\n\n${top}${VIEW.length>15?'\n...dan '+(VIEW.length-15)+' lainnya':''}`;
-  window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank');
-};
-
-/* ---- Kirim pesan ---- */
-function fillSel(){ $('#sel').innerHTML = ROWS.map(r => `<option value="${r.phone}">${esc(r.name || 'Tanpa nama')} - ${fmt(r.phone)}</option>`).join(''); if(ROWS.length) $('#sel').selectedIndex = 0; upd(); }
-const cur = () => ROWS.find(r => r.phone === $('#sel').value);
-function msg(){ const r = cur(); if(!r) return ''; const nm = r.name.split(' ')[0] || r.name;
-  return [`${$('#gr').value} ${nm},`, $('#tx').value, $('#im').value && 'Gambar: ' + $('#im').value, $('#lk').value && 'Link: ' + $('#lk').value].filter(Boolean).join('\n\n'); }
-function upd(){ const r = cur(); $('#sS').textContent = r ? r.name : '-';
-  const im = $('#im').value; $('#pvw').innerHTML = (im ? `<img src="${esc(im)}" alt="" onerror="this.remove()">` : '') + esc(msg()); }
-['#gr','#tx','#im','#lk'].forEach(s => $(s).oninput = upd); $('#sel').onchange = upd;
-const step = d => { const s=$('#sel'); s.selectedIndex = Math.min(Math.max(s.selectedIndex + d, 0), s.options.length - 1); upd(); };
-$('#pv').onclick = () => step(-1); $('#nx').onclick = () => step(1);
-$('#send').onclick = () => { const r = cur(); if(!r) return toast('Pilih nomor tujuan.'); if(!$('#tx').value.trim()) return toast('Isi pesan masih kosong.');
-  window.open('https://wa.me/' + r.phone + '?text=' + encodeURIComponent(msg()), '_blank'); };
-
-/* ---- Admin ---- */
-function adm(id){ $$('.ap').forEach(p => p.classList.add('hide')); $('#'+id).classList.remove('hide');
-  $$('[data-a]').forEach(b => b.classList.toggle('sec', b.dataset.a !== id));
-  ({aU:loadU, aL:loadL, aB:()=>{}})[id](); }
-$$('[data-a]').forEach(b => b.onclick = () => adm(b.dataset.a));
-
-async function loadU(){ const j = await api('userList'); const now = Date.now();
-  $('#ut').innerHTML = j.rows.map(u => { const ok = u.active && new Date(u.expire) > now;
-    return `<tr><td>${esc(u.username)}</td><td>${esc(u.password)}</td><td>${fd(u.expire)}</td><td><span class="tag ${ok?'':'x'}">${ok?'Aktif':(u.active?'Kedaluwarsa':'Nonaktif')}</span></td><td><button class="btn sm sec" data-u='${JSON.stringify(u).replace(/'/g,'&#39;')}'>Perpanjang</button> <button class="btn sm bad" data-d="${esc(u.username)}">Hapus</button></td></tr>`; }).join('') || '<tr><td colspan="5">Belum ada user.</td></tr>'; }
-function until(n, u){ const d = new Date(); n = +n; if(u==='d') d.setDate(d.getDate()+n); if(u==='w') d.setDate(d.getDate()+7*n); if(u==='m') d.setMonth(d.getMonth()+n); if(u==='y') d.setFullYear(d.getFullYear()+n); return d.toISOString(); }
-$('#us').onclick = async () => { await api('userSave', {username: $('#un').value, password: $('#up').value, expire: until($('#ud').value, $('#uu').value), active: true}); $('#un').value = $('#up').value = ''; loadU(); toast('User tersimpan'); };
-$('#ut').onclick = async e => { const t = e.target;
-  if (t.dataset.u) { const u = JSON.parse(t.dataset.u); $('#un').value = u.username; $('#up').value = u.password; toast('Atur lama akses lalu klik Simpan'); }
-  if (t.dataset.d && confirm('Hapus user ' + t.dataset.d + '?')) { await api('userDelete', {username: t.dataset.d}); loadU(); } };
-
-async function loadL(){ const j = await api('logList'); $('#lt').innerHTML = j.rows.map(l => `<tr><td>${fd(l.time)}</td><td>${esc(l.username)}</td><td>${esc(l.role)}</td><td><span class="tag ${l.status==='BERHASIL'?'':'x'}">${esc(l.status)}</span></td></tr>`).join('') || '<tr><td colspan="4">Belum ada log.</td></tr>'; }
-
-$('#bk').onclick = async () => { const j = await api('backup'); save(new Blob([JSON.stringify(j.backup)], {type:'application/json'}), 'backup-jogja-freedom-' + new Date().toISOString().slice(0,10) + '.json'); };
-$('#rs').onclick = async () => { const f = $('#rf').files[0]; if(!f) return toast('Pilih file backup dulu.');
-  if(!confirm('Restore akan menimpa Data!A2, Users, dan LoginLog. Lanjutkan?')) return;
-  let d; try { d = JSON.parse(await f.text()); } catch { return toast('File bukan JSON yang valid.'); }
-  await api('restore', {data: d}); toast('Restore berhasil'); load(); };
-
-if (S) start();
-</script>
-</body>
-</html>
+// === GANTI dengan URL Web App Apps Script Anda ===
+const API='https://script.google.com/macros/s/AKfycbxbI-5MsOqfll6m5kP5mNc643js0_b2scwmzANDzjtA0czBLFYXnwnls1HlIPf-z2MN/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=JSON.parse(localStorage.jf||'null'),R=[],A=[],target=null,curApp=null,cur='home';
+const NAV=[['home','🏠','Dashboard'],['send','💬','Kirim'],['data','🗂️','Data'],['apps','📱','Apps',1],['users','👥','User',1],['log','🧾','Log',1],['backup','💾','Backup',1]];
+function toast(m){const t=document.createElement('div');t.id='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2500)}
+async function api(a,d={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:S&&S.token,...d})});const j=await r.json();if(j.auth===false)logout();if(!j.ok)throw new Error(j.error||'Gagal');return j}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{S=await api('login',{u:$('#lu').value,p:$('#lp').value});localStorage.jf=JSON.stringify(S);boot()}catch(x){$('#le').textContent=x.message}};
+function logout(){S=null;localStorage.removeItem('jf');$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+function boot(){if(!S)return;$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=S.user+(S.role==='admin'?' (admin)':'');$('#exp').textContent=S.exp?'· akses s/d '+S.exp:'';
+ $('#side').innerHTML='<div class="logo" style="padding:6px 14px 14px">JOGJA-FREEDOM</div>'+NAV.filter(n=>!n[3]||S.role==='admin').map(n=>`<a data-v="${n[0]}"><span>${n[1]}</span>${n[2]}</a>`).join('');
+ document.querySelectorAll('#side a').forEach(a=>a.onclick=()=>go(a.dataset.v));go('home')}
+async function go(v){cur=v;document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#view').innerHTML='<div class="glass card">Memuat…</div>';try{await V[v]()}catch(e){$('#view').innerHTML=`<div class="glass card" style="color:var(--bad)">${esc(e.message)}</div>`}}
+const table=(h,r)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r}</tbody></table></div>`;
+const V={
+async home(){R=(await api('results')).rows;
+ $('#view').innerHTML=`<div class="stats"><div class="glass stat"><small>Kontak WhatsApp valid</small><b>${R.length}</b></div><div class="glass stat"><small>Peran</small><b style="font-size:1.3rem">${S.role}</b></div><div class="glass stat"><small>Tujuan aktif</small><b style="font-size:1.1rem" id="tg">${target?esc(target.name):'-'}</b></div></div>
+ <div class="glass card"><h3>Hasil Pencarian</h3><div class="bar"><input id="q" placeholder="Cari…"><button class="btn s sm" onclick="dl('xlsx')">Excel</button><button class="btn s sm" onclick="dl('csv')">CSV</button><button class="btn s sm" onclick="dl('pdf')">PDF</button><button class="btn g sm" onclick="report()">Kirim Laporan WA</button></div><div id="tb" style="margin-top:12px"></div></div>`;
+ const draw=()=>{const q=$('#q').value.toLowerCase();$('#tb').innerHTML=table(['Name','Phone_Number',''],R.filter(r=>(r.name+r.phone).toLowerCase().includes(q)).map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${r.phone}</td><td><button class="btn g sm" data-p="${r.phone}">WA</button></td></tr>`).join(''));
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{target=R.find(r=>r.phone===b.dataset.p);go('send')})};$('#q').oninput=draw;draw()},
+async send(){if(!R.length)R=(await api('results')).rows;A=(await api('apps')).rows;if(!target)target=R[0]||null;if(curApp&&!A.find(a=>a.name===curApp.name))curApp=null;
+ $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Kirim Pesan WhatsApp</h3>
+ <div class="bar"><div style="flex:1"><small style="color:var(--mut)">Tujuan</small><div><b id="tn"></b></div></div><button class="btn s sm" onclick="pick()">Ganti Nomor</button></div>
+ <small style="color:var(--mut)">Pilih Apps</small><div class="chips" id="ch">${A.map((a,i)=>`<span class="chip" data-i="${i}">${esc(a.name)}</span>`).join('')||'<small>Belum ada Apps</small>'}</div>
+ <img id="pi" class="prev hide"><div id="pl"></div>
+ <textarea id="msg" rows="5" placeholder="Tulis isi pesan…"></textarea><button class="btn g" onclick="sendWA()">Kirim ke WhatsApp</button></div>
+ <div class="glass card"><h3>Pratinjau Pesan</h3><div class="bubble" id="bb"></div></div></div>`;
+ const upd=()=>{$('#tn').textContent=target?`${target.name} (+${target.phone})`:'Belum dipilih';$('#bb').textContent=compose();
+  if(curApp){$('#pi').src=curApp.img||'';$('#pi').classList.toggle('hide',!curApp.img);$('#pl').innerHTML=curApp.link?`<a href="${esc(curApp.link)}" target="_blank" rel="noopener">🔗 Link demo</a>`:''}else{$('#pi').classList.add('hide');$('#pl').innerHTML=''}
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',curApp&&A[c.dataset.i].name===curApp.name))};
+ window.upd=upd;$('#msg').oninput=upd;document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{curApp=A[c.dataset.i];upd()});upd()},
+async data(){const v=(await api('data')).value;
+ $('#view').innerHTML=`<div class="glass card form" style="max-width:560px"><h3>Data!A2</h3><small style="color:var(--mut)">Hanya sel A2 di sheet Data yang dapat diedit.</small><textarea id="dv" rows="4"></textarea><button class="btn" id="ds">Simpan A2</button></div>`;
+ $('#dv').value=v;$('#ds').onclick=async()=>{try{await api('data_save',{value:$('#dv').value});toast('Data!A2 tersimpan')}catch(e){toast(e.message)}}},
+async apps(){const r=(await api('apps')).rows;
+ $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Apps (B2, C2 … berdasarkan NamaApps)</h3><input id="an" placeholder="NamaApps"><input id="ai" placeholder="URL gambar pratinjau (kolom B)"><input id="al" placeholder="Link demo (kolom C)"><div class="bar"><button class="btn" id="as">Simpan</button><button class="btn s" onclick="go('apps')">Baru</button></div></div>
+ <div class="glass card">${table(['NamaApps','Gambar','Link',''],r.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.img)}</td><td>${esc(x.link)}</td><td><button class="btn s sm" data-e='${esc(JSON.stringify(x))}'>Edit</button> <button class="btn d sm" data-x="${esc(x.name)}">Hapus</button></td></tr>`).join(''))}</div></div>`;
+ crud('apps',{name:'#an',img:'#ai',link:'#al'},'as','apps_save','apps_delete',x=>({name:x}))},
+async users(){const r=(await api('users')).rows;
+ $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>User Akses</h3><input id="uu" placeholder="Username"><input id="up" placeholder="Password (kosongkan jika tidak diubah)"><div class="bar"><input id="ua" type="number" min="1" placeholder="Durasi" style="flex:1"><select id="ut" style="flex:1"><option value="hari">Hari</option><option value="bulan">Bulan</option><option value="tahun">Tahun</option></select></div><input id="ap" placeholder="Apps diizinkan (pisah koma, kosong = semua)"><div class="bar"><button class="btn" id="us">Simpan</button><button class="btn s" onclick="go('users')">Baru</button></div></div>
+ <div class="glass card">${table(['User','Expire','Apps',''],r.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.exp}</td><td>${esc(x.apps||'semua')}</td><td><button class="btn s sm" data-e='${esc(JSON.stringify(x))}'>Edit</button> <button class="btn d sm" data-x="${esc(x.u)}">Hapus</button></td></tr>`).join(''))}</div></div>`;
+ $('#us').onclick=async()=>{try{await api('users_save',{u:$('#uu').value.trim(),pass:$('#up').value,amount:$('#ua').value,unit:$('#ut').value,apps:$('#ap').value});toast('Tersimpan');go('users')}catch(e){toast(e.message)}};
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);$('#uu').value=x.u;$('#ap').value=x.apps||'';scrollTo(0,0)});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus user?')){await api('users_delete',{u:b.dataset.x});go('users')}})},
+async log(){const r=(await api('log_list')).rows;$('#view').innerHTML=`<div class="glass card"><h3>Log Login & Aktivitas</h3>${table(['Waktu','User','Event'],r.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join(''))}</div>`},
+async backup(){$('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Backup</h3><small>Data, Apps, Users & Log → file JSON</small><button class="btn" id="bk">Unduh Backup</button></div><div class="glass card form"><h3>Restore</h3><small>Menimpa seluruh data dengan isi file backup.</small><input type="file" id="rf" accept=".json"><button class="btn d" id="rs">Restore</button></div></div>`;
+ $('#bk').onclick=async()=>{const j=await api('backup');save(new Blob([JSON.stringify(j.backup)],{type:'application/json'}),`jogja-freedom-backup-${new Date().toISOString().slice(0,10)}.json`)};
+ $('#rs').onclick=async()=>{const f=$('#rf').files[0];if(!f)return toast('Pilih file');if(!confirm('Timpa semua data?'))return;try{await api('restore',{backup:JSON.parse(await f.text())});toast('Restore berhasil')}catch(e){toast(e.message)}}}};
+function crud(v,f,sb,sa,da,dk){const g=()=>Object.fromEntries(Object.entries(f).map(([k,s])=>[k,$(s).value.trim()]));
+ $('#'+sb).onclick=async()=>{try{await api(sa,g());toast('Tersimpan');go(v)}catch(e){toast(e.message)}};
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);Object.entries(f).forEach(([k,s])=>$(s).value=x[k]??'');scrollTo(0,0)});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus?')){await api(da,dk(b.dataset.x));go(v)}})}
+function pick(){$('#modal').classList.remove('hide');const d=()=>{const q=$('#ms').value.toLowerCase();$('#mlist').innerHTML=R.filter(r=>(r.name+r.phone).toLowerCase().includes(q)).map(r=>`<div data-p="${r.phone}"><b>${esc(r.name)}</b><br><small>+${r.phone}</small></div>`).join('');document.querySelectorAll('#mlist div').forEach(x=>x.onclick=()=>{target=R.find(r=>r.phone===x.dataset.p);$('#modal').classList.add('hide');window.upd()})};$('#ms').oninput=d;d()}
+const compose=()=>{const m=($('#msg')?.value||'').trim();const a=curApp?`\n\n📱 ${curApp.name}${curApp.link?'\nDemo: '+curApp.link:''}${curApp.img?'\nGambar: '+curApp.img:''}`:'';return `Halo ${target?target.name:'…'},\n\n${m}${a}`};
+function sendWA(){if(!target)return toast('Pilih nomor tujuan');if(!($('#msg').value.trim()||curApp))return toast('Isi pesan dulu');api('log',{event:'kirim WA ke '+target.phone}).catch(()=>{});window.open(`https://wa.me/${target.phone}?text=${encodeURIComponent(compose())}`,'_blank')}
+function report(){const t=`*Laporan JOGJA-FREEDOM*\n${new Date().toLocaleString('id-ID')}\nTotal kontak WhatsApp valid: ${R.length}\n\nContoh:\n`+R.slice(0,10).map((r,i)=>`${i+1}. ${r.name} - ${r.phone}`).join('\n')+(R.length>10?`\n… dan ${R.length-10} lainnya`:'');api('log',{event:'kirim laporan WA'}).catch(()=>{});window.open(`https://wa.me/${target?target.phone:''}?text=${encodeURIComponent(t)}`,'_blank')}
+function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),999)}
+function dl(t){const rows=R.map(r=>({Name:r.name,Phone_Number:r.phone}));api('log',{event:'unduh '+t}).catch(()=>{});
+ if(t==='csv')return save(new Blob(['\ufeffName,Phone_Number\n'+rows.map(r=>`"${r.Name.replace(/"/g,'""')}","${r.Phone_Number}"`).join('\n')],{type:'text/csv'}),'jogja-freedom.csv');
+ if(t==='xlsx'){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Hasil');return XLSX.writeFile(wb,'jogja-freedom.xlsx')}
+ const d=new jspdf.jsPDF();d.text('JOGJA-FREEDOM - Data Kontak WhatsApp',14,15);d.autoTable({startY:22,head:[['No','Name','Phone_Number']],body:rows.map((r,i)=>[i+1,r.Name,r.Phone_Number]),headStyles:{fillColor:[68,87,232]}});d.save('jogja-freedom.pdf')}
+boot();
+</script></body></html>
